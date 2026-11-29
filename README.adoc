@@ -64,7 +64,6 @@ https://jitpack.io/
 
 Jitpack uses a different groupId for the artifact, though.
 Instead of `io.github.pulpogato`, you would use `com.github.pulpogato.pulpogato`.
-Also, prefix the version with `v`, for example `v3.2.0` instead of `3.2.0`.
 
 === Sonatype Snapshots
 
