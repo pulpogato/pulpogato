@@ -55,6 +55,115 @@
         content.appendChild(button);
     }
 
+    function addCalloutTooltips() {
+        const tooltip = document.createElement("div");
+        tooltip.className = "callout-tooltip";
+        tooltip.setAttribute("aria-hidden", "true");
+        tooltip.hidden = true;
+        document.body.appendChild(tooltip);
+
+        const notesByCallout = new Map();
+        let activeCallout;
+        function hide() {
+            tooltip.hidden = true;
+            activeCallout = undefined;
+        }
+
+        function position() {
+            if (!activeCallout) {
+                return;
+            }
+
+            const marker = activeCallout.getBoundingClientRect();
+            const codeBlock = activeCallout.closest("pre").getBoundingClientRect();
+            const { clientWidth, clientHeight } = document.documentElement;
+            if (marker.bottom <= 0 || marker.top >= clientHeight
+                || marker.right <= Math.max(0, codeBlock.left)
+                || marker.left >= Math.min(clientWidth, codeBlock.right)) {
+                tooltip.hidden = true;
+                return;
+            }
+
+            tooltip.hidden = false;
+            const gutter = 8;
+            const { offsetWidth, offsetHeight } = tooltip;
+            const left = Math.min(Math.max(gutter, marker.left), clientWidth - offsetWidth - gutter);
+            const above = marker.top - offsetHeight;
+            const preferredTop = above >= gutter ? above : marker.bottom;
+            const top = Math.min(Math.max(gutter, preferredTop), clientHeight - offsetHeight - gutter);
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+        }
+
+        function show(callout) {
+            activeCallout = callout;
+            tooltip.textContent = notesByCallout.get(callout).textContent.trim();
+            tooltip.scrollTop = 0;
+            position();
+        }
+
+        function hideWhenLeaving(event) {
+            if (!activeCallout || (event.currentTarget !== tooltip && event.currentTarget !== activeCallout)) {
+                return;
+            }
+            if (tooltip.contains(event.relatedTarget) || activeCallout.contains(event.relatedTarget)
+                || (event.type === "pointerleave" && document.activeElement === activeCallout)
+                || (event.type === "blur" && (activeCallout.matches(":hover") || tooltip.matches(":hover")))) {
+                return;
+            }
+
+            const hovered = document.querySelector("pre .conum[aria-describedby]:hover");
+            const fallback = [hovered, document.activeElement].find(function (callout) {
+                return callout !== activeCallout && notesByCallout.has(callout);
+            });
+            if (fallback) {
+                show(fallback);
+            } else {
+                hide();
+            }
+        }
+
+        let noteCount = 0;
+        document.querySelectorAll(".listingblock + .colist").forEach(function (list) {
+            const notes = new Map();
+            list.querySelectorAll(":scope > table > tbody > tr").forEach(function (row) {
+                const number = row.cells[0]?.querySelector(".conum[data-value]")?.dataset.value;
+                const note = row.cells[1];
+                if (number && note) {
+                    note.id ||= `docs-callout-note-${++noteCount}`;
+                    notes.set(number, note);
+                }
+            });
+
+            list.previousElementSibling.querySelectorAll("pre .conum[data-value]").forEach(function (callout) {
+                const note = notes.get(callout.dataset.value);
+                if (!note) {
+                    return;
+                }
+
+                callout.tabIndex = 0;
+                callout.setAttribute("aria-describedby", note.id);
+                notesByCallout.set(callout, note);
+                function showNote() {
+                    show(callout);
+                }
+                callout.addEventListener("pointerenter", showNote);
+                callout.addEventListener("focus", showNote);
+                callout.addEventListener("pointerleave", hideWhenLeaving);
+                callout.addEventListener("blur", hideWhenLeaving);
+            });
+        });
+
+        tooltip.addEventListener("pointerleave", hideWhenLeaving);
+        window.addEventListener("scroll", position, { capture: true, passive: true });
+        window.addEventListener("resize", position);
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && activeCallout) {
+                hide();
+            }
+        });
+    }
+
     function highlightCurrentSection() {
         const toc = document.getElementById("toc");
         if (!toc) {
@@ -117,6 +226,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".listingblock").forEach(addCopyButton);
+        addCalloutTooltips();
         highlightCurrentSection();
     });
 })();
