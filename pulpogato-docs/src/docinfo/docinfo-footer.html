@@ -62,6 +62,7 @@
         tooltip.hidden = true;
         document.body.appendChild(tooltip);
 
+        const notesByCallout = new Map();
         let activeCallout;
         function hide() {
             tooltip.hidden = true;
@@ -79,28 +80,47 @@
             if (marker.bottom <= 0 || marker.top >= clientHeight
                 || marker.right <= Math.max(0, codeBlock.left)
                 || marker.left >= Math.min(clientWidth, codeBlock.right)) {
-                hide();
+                tooltip.hidden = true;
                 return;
             }
 
+            tooltip.hidden = false;
             const gutter = 8;
             const { offsetWidth, offsetHeight } = tooltip;
             const left = Math.min(Math.max(gutter, marker.left), clientWidth - offsetWidth - gutter);
             const above = marker.top - offsetHeight;
+            const preferredTop = above >= gutter ? above : marker.bottom;
+            const top = Math.min(Math.max(gutter, preferredTop), clientHeight - offsetHeight - gutter);
             tooltip.style.left = `${left}px`;
-            tooltip.style.top = `${above >= gutter ? above : marker.bottom}px`;
+            tooltip.style.top = `${top}px`;
+        }
+
+        function show(callout) {
+            activeCallout = callout;
+            tooltip.textContent = notesByCallout.get(callout).textContent.trim();
+            tooltip.scrollTop = 0;
+            position();
         }
 
         function hideWhenLeaving(event) {
-            if (event.currentTarget !== tooltip && event.currentTarget !== activeCallout) {
+            if (!activeCallout || (event.currentTarget !== tooltip && event.currentTarget !== activeCallout)) {
                 return;
             }
-            if (tooltip.contains(event.relatedTarget) || activeCallout?.contains(event.relatedTarget)
+            if (tooltip.contains(event.relatedTarget) || activeCallout.contains(event.relatedTarget)
                 || (event.type === "pointerleave" && document.activeElement === activeCallout)
                 || (event.type === "blur" && (activeCallout.matches(":hover") || tooltip.matches(":hover")))) {
                 return;
             }
-            hide();
+
+            const hovered = document.querySelector("pre .conum[aria-describedby]:hover");
+            const fallback = [hovered, document.activeElement].find(function (callout) {
+                return callout !== activeCallout && notesByCallout.has(callout);
+            });
+            if (fallback) {
+                show(fallback);
+            } else {
+                hide();
+            }
         }
 
         let noteCount = 0;
@@ -123,14 +143,12 @@
 
                 callout.tabIndex = 0;
                 callout.setAttribute("aria-describedby", note.id);
-                function show() {
-                    activeCallout = callout;
-                    tooltip.textContent = note.textContent.trim();
-                    tooltip.hidden = false;
-                    position();
+                notesByCallout.set(callout, note);
+                function showNote() {
+                    show(callout);
                 }
-                callout.addEventListener("pointerenter", show);
-                callout.addEventListener("focus", show);
+                callout.addEventListener("pointerenter", showNote);
+                callout.addEventListener("focus", showNote);
                 callout.addEventListener("pointerleave", hideWhenLeaving);
                 callout.addEventListener("blur", hideWhenLeaving);
             });
