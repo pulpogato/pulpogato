@@ -25,7 +25,7 @@ workflows:
     '.github/workflows/qodana_code_quality.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
-        - 'jetbrains/qodana-action@v2026.3.1'
+        - 'jetbrains/qodana-action@v2026.3.2'
     '.github/workflows/republish-to-central.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
@@ -96,9 +96,9 @@ dependencies:
         commit: 'sha1-8da46b539cd8fe6ab27ca75128919a18d757604c'
         owner_id: 124156
         repo_id: 743626948
-    'jetbrains/qodana-action@v2026.3.1':
-        ref: 'v2026.3.1'
-        commit: 'sha1-aa698739cd4b8204ad53291bea7e16cd75da3c9f'
+    'jetbrains/qodana-action@v2026.3.2':
+        ref: 'v2026.3.2'
+        commit: 'sha1-ebc36052f1e11cb3d0c02c2de950d70d538d9e30'
         owner_id: 878437
         repo_id: 318547564
     'peaceiris/actions-gh-pages@v4.1.0':
