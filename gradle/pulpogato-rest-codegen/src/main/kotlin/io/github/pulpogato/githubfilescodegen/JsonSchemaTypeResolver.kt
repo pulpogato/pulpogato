@@ -78,7 +78,7 @@ object JsonSchemaTypeResolver {
         parentPackage: String,
     ): ResolvedType? {
         val oneOf = obj["oneOf"]?.takeIf { it.isArray } as? ArrayNode? ?: return null
-        if (isValidationOnlyOneOf(oneOf)) {
+        if (isValidationOnlyOneOf(oneOf) || canUseParentForBooleanValidation(obj, oneOf)) {
             // oneOf is only a validation constraint (e.g., required-field sets); dispatch on the real type instead
             val dispatched =
                 tryResolveByType(ctx, name, obj, parentPackage)
@@ -393,6 +393,46 @@ object JsonSchemaTypeResolver {
 
     private fun isValidationOnlyOneOf(oneOf: ArrayNode): Boolean = isValidationOnlyOneOf(oneOf.toList())
 
+    private fun canUseParentForBooleanValidation(
+        parent: ObjectNode,
+        oneOf: ArrayNode,
+    ): Boolean {
+        val type = parent["type"] ?: return false
+        val properties = parent["properties"] as? ObjectNode ?: return false
+        val additionalProperties = parent["additionalProperties"] ?: return false
+        val types =
+            when {
+                type.isString -> listOf(type.asString())
+                type.isArray && type.toList().all { it.isString } -> type.toList().map { it.asString() }
+                else -> return false
+            }
+        if ("object" !in types || types.any { it != "object" && it != "null" } || properties.isEmpty || parent["patternProperties"]?.isObject == true) {
+            return false
+        }
+        if (!additionalProperties.isBoolean || additionalProperties.booleanValue() || listOf("then", "else", "allOf", "anyOf").any { parent.has(it) }) {
+            return false
+        }
+
+        val parentProperties = properties.propertyNames().toSet()
+        if (parentProperties.map { it.toSafeFieldName() }.distinct().size != parentProperties.size) {
+            return false
+        }
+        val elements = oneOf.toList()
+        return isValidationOnlyOneOf(elements, allowFalse = true) && elements.all { validationPropertiesAreModeled(it, parentProperties) }
+    }
+
+    private fun validationPropertiesAreModeled(
+        element: JsonNode,
+        parentProperties: Set<String>,
+    ): Boolean {
+        if (isNullOnlySchema(element)) return true
+        val propertiesAreModeled = element["properties"]?.propertyNames()?.all { it in parentProperties } != false
+        val requiredPropertiesAreModeled = element["required"]?.toList()?.all { it.asString() in parentProperties } != false
+        val nestedPropertiesAreModeled = element["anyOf"]?.toList()?.all { validationPropertiesAreModeled(it, parentProperties) } != false
+        val negatedPropertiesAreModeled = element["not"]?.let { validationPropertiesAreModeled(it, parentProperties) } != false
+        return propertiesAreModeled && requiredPropertiesAreModeled && nestedPropertiesAreModeled && negatedPropertiesAreModeled
+    }
+
     /**
      * True when every oneOf/anyOf branch is a validation constraint rather than a distinct type shape.
      *
@@ -404,9 +444,24 @@ object JsonSchemaTypeResolver {
      *
      * Those must not become Java union variants; the parent object's `properties` are the real type.
      */
-    private fun isValidationOnlyOneOf(elements: List<JsonNode>): Boolean = elements.isNotEmpty() && elements.all(::isValidationOnlySchemaElement)
+    private fun isValidationOnlyOneOf(
+        elements: List<JsonNode>,
+        allowFalse: Boolean = false,
+    ): Boolean {
+        val constraints = if (allowFalse) elements.filterNot { isNullOnlySchema(it) } else elements
+        return constraints.isNotEmpty() && constraints.all { isValidationOnlySchemaElement(it, allowFalse) }
+    }
 
-    private fun isValidationOnlySchemaElement(element: JsonNode): Boolean {
+    private fun isNullOnlySchema(element: JsonNode): Boolean {
+        val type = element["type"] ?: return false
+        return (type.isString && type.asString() == "null") ||
+            (type.isArray && !type.isEmpty && type.toList().all { it.isString && it.asString() == "null" })
+    }
+
+    private fun isValidationOnlySchemaElement(
+        element: JsonNode,
+        allowFalse: Boolean,
+    ): Boolean {
         if (element !is ObjectNode) {
             return false
         }
@@ -421,7 +476,7 @@ object JsonSchemaTypeResolver {
         }
 
         // Presence marker: { "type": "object", "properties": { "field": true }, "required": ["field"] }
-        if (isPresenceMarkerObject(element, meaningfulKeys)) {
+        if (isPresenceMarkerObject(element, meaningfulKeys, allowFalse)) {
             return true
         }
 
@@ -433,12 +488,12 @@ object JsonSchemaTypeResolver {
             }
             val negatedKeys = meaningfulSchemaKeys(negated)
             return (negatedKeys == setOf("required") && negated["required"].isArray) ||
-                isPresenceMarkerObject(negated, negatedKeys)
+                isPresenceMarkerObject(negated, negatedKeys, allowFalse)
         }
 
         // Nested anyOf of validation-only constraints (composite action steps)
         if (meaningfulKeys == setOf("anyOf") && element["anyOf"].isArray) {
-            return isValidationOnlyOneOf(element["anyOf"].toList())
+            return isValidationOnlyOneOf(element["anyOf"].toList(), allowFalse)
         }
 
         return false
@@ -451,6 +506,7 @@ object JsonSchemaTypeResolver {
     private fun isPresenceMarkerObject(
         obj: ObjectNode,
         meaningfulKeys: Set<String>,
+        allowFalse: Boolean,
     ): Boolean {
         val allowedKeys = setOf("type", "properties", "required")
         if (!meaningfulKeys.all { it in allowedKeys }) {
@@ -475,7 +531,7 @@ object JsonSchemaTypeResolver {
         }
         val allPresenceMarkers =
             properties.properties().all { (_, value) ->
-                value.isBoolean && value.booleanValue()
+                value.isBoolean && (allowFalse || value.booleanValue())
             }
         return allPresenceMarkers &&
             required.all { entry ->
