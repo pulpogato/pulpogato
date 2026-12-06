@@ -33,8 +33,6 @@ abstract class UpdateRepositoryBranchPropertyTask : DefaultTask() {
     fun updateProperty() {
         val repo = repository.get()
         val branchName = branch.get()
-        val key = propertyName.get()
-        val targetFile = propertiesFile.get().asFile
 
         val connection =
             "https://api.github.com/repos/$repo/branches/$branchName"
@@ -47,12 +45,17 @@ abstract class UpdateRepositoryBranchPropertyTask : DefaultTask() {
         }
 
         val branchJson = connection.inputStream.bufferedReader().use { it.readText() }
+        updateProperty(branchJson)
+    }
+
+    internal fun updateProperty(branchJson: String) {
+        val key = propertyName.get()
+        val targetFile = propertiesFile.get().asFile
         val sha =
             ObjectMapper()
                 .readTree(branchJson)["commit"]["sha"]
                 .stringValue()
                 .orEmpty()
-                .take(7)
         val originalContents = targetFile.readText()
         val updatedContents =
             if (Regex("^$key=.*$", RegexOption.MULTILINE).containsMatchIn(originalContents)) {
