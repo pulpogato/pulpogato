@@ -8,6 +8,22 @@
   "internalChecksFilter": "strict",
   "packageRules": [
     {
+      "description": "Update pinned schema revisions weekly on Fridays",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["github-digest"],
+      "matchFileNames": ["gradle.properties"],
+      "matchPackageNames": [
+        "github/rest-api-description",
+        "github/docs",
+        "schemastore/schemastore",
+        "typesafegithub/github-actions-typing"
+      ],
+      "schedule": ["* * * * 5"],
+      "timezone": "America/Los_Angeles",
+      "updateNotScheduled": false,
+      "minimumReleaseAge": "0 days"
+    },
+    {
       "matchManagers": [
         "github-actions"
       ],
@@ -77,6 +93,38 @@
       ],
       "datasourceTemplate": "npm",
       "depNameTemplate": "renovate"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^gradle\\.properties$/"],
+      "matchStrings": ["(?:^|\\n)gh\\.api\\.commit=(?<currentDigest>[a-f0-9]+)\\r?\\n"],
+      "depNameTemplate": "github/rest-api-description",
+      "datasourceTemplate": "github-digest",
+      "currentValueTemplate": "main"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^gradle\\.properties$/"],
+      "matchStrings": ["(?:^|\\n)gh\\.graphql\\.commit=(?<currentDigest>[a-f0-9]+)\\r?\\n"],
+      "depNameTemplate": "github/docs",
+      "datasourceTemplate": "github-digest",
+      "currentValueTemplate": "main"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^gradle\\.properties$/"],
+      "matchStrings": ["(?:^|\\n)schemastore\\.commit=(?<currentDigest>[a-f0-9]+)\\r?\\n"],
+      "depNameTemplate": "schemastore/schemastore",
+      "datasourceTemplate": "github-digest",
+      "currentValueTemplate": "master"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^gradle\\.properties$/"],
+      "matchStrings": ["(?:^|\\n)gh\\.actions\\.typing\\.commit=(?<currentDigest>[a-f0-9]+)\\r?\\n"],
+      "depNameTemplate": "typesafegithub/github-actions-typing",
+      "datasourceTemplate": "github-digest",
+      "currentValueTemplate": "schema-latest"
     },
     {
       "customType": "regex",
