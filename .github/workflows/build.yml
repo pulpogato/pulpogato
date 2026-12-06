@@ -25,6 +25,18 @@ env:
   MAX_WORKERS: ${{ inputs.max_workers || '2' }}
 
 jobs:
+  validate-renovate:
+    name: Validate Renovate configuration
+    runs-on: ubuntu-26.04-arm
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Renovate config validator
+        run: >-
+          ./npmw exec --yes --allow-scripts=re2 --package=renovate@45.16.1 --
+          renovate-config-validator --no-global .github/renovate.json
+
   prepare:
     name: Plan Gradle builds
     runs-on: ubuntu-26.04-arm
@@ -133,7 +145,7 @@ jobs:
 
   build:
     name: "Build with Gradle"
-    needs: [prepare, build-version, common-compatibility]
+    needs: [prepare, build-version, common-compatibility, validate-renovate]
     if: "!cancelled()"
     runs-on: ubuntu-26.04-arm
     env:
@@ -200,8 +212,11 @@ jobs:
         if: always() && steps.sonar.outcome == 'failure'
         run: echo "::warning::Sonar analysis failed. See the Run Sonar Analysis step log for details."
 
-      - name: Require builds and compatibility tests to pass
-        if: needs.build-version.result != 'success' || needs.common-compatibility.result != 'success'
+      - name: Require CI jobs to pass
+        if: >-
+          needs.build-version.result != 'success' ||
+          needs.common-compatibility.result != 'success' ||
+          needs.validate-renovate.result != 'success'
         run: exit 1
 
       - name: Assemble Maven repository

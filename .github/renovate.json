@@ -87,6 +87,15 @@
   "customManagers": [
     {
       "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/build\\.yml$/"],
+      "matchStrings": [
+        "--package=renovate@(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "renovate"
+    },
+    {
+      "customType": "regex",
       "managerFilePatterns": ["/^gradle\\.properties$/"],
       "matchStrings": ["(?:^|\\n)gh\\.api\\.commit=(?<currentDigest>[a-f0-9]+)\\r?\\n"],
       "depNameTemplate": "github/rest-api-description",
