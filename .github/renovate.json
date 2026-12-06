@@ -71,6 +71,15 @@
   "customManagers": [
     {
       "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/build\\.yml$/"],
+      "matchStrings": [
+        "--package=renovate@(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "renovate"
+    },
+    {
+      "customType": "regex",
       "managerFilePatterns": ["/^\\.github/workflows/verify-lockfile\\.yml$/"],
       "matchStrings": [
         "gh extension install (?<depName>github/gh-actions-lock) --pin (?<currentValue>v[^\\s]+)"
