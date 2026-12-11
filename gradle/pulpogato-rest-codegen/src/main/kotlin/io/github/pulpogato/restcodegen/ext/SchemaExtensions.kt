@@ -23,7 +23,6 @@ import io.github.pulpogato.restcodegen.Annotations.nullableOptionalDeserializer
 import io.github.pulpogato.restcodegen.Annotations.nullableOptionalSerializer
 import io.github.pulpogato.restcodegen.Annotations.serializerAnnotationForJackson2
 import io.github.pulpogato.restcodegen.Annotations.serializerAnnotationForJackson3
-import io.github.pulpogato.restcodegen.Annotations.singleValueAsArray
 import io.github.pulpogato.restcodegen.Annotations.suppressWarnings
 import io.github.pulpogato.restcodegen.Annotations.typeGenerated
 import io.github.pulpogato.restcodegen.Context
@@ -191,7 +190,7 @@ private fun buildReferenceAndDefinitionFromOneOf(
             Pair(
                 ParameterizedTypeName
                     .get(Types.SINGULAR_OR_PLURAL, Types.STRING)
-                    .annotated(typeGenerated(), singleValueAsArray()),
+                    .annotated(typeGenerated()),
                 null,
             )
         }

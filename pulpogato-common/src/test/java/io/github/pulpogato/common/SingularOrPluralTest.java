@@ -3,12 +3,14 @@ package io.github.pulpogato.common;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
 class SingularOrPluralTest {
@@ -16,6 +18,20 @@ class SingularOrPluralTest {
     private final JsonMapper jackson3Mapper = new JsonMapper();
     private final com.fasterxml.jackson.databind.json.JsonMapper jackson2Mapper =
             new com.fasterxml.jackson.databind.json.JsonMapper();
+
+    record CustomProperties(Map<String, SingularOrPlural<String>> customProperties) {}
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"production\"", "[\"production\"]", "[\"production\",\"staging\"]", "[]", "null"})
+    void testCustomPropertiesRoundTrip(String value) throws Exception {
+        var json = "{\"customProperties\":{\"environment\":" + value + "}}";
+
+        var jackson2Result = jackson2Mapper.readValue(json, CustomProperties.class);
+        var jackson3Result = jackson3Mapper.readValue(json, CustomProperties.class);
+
+        assertThat(jackson2Mapper.writeValueAsString(jackson2Result)).isEqualTo(json);
+        assertThat(jackson3Mapper.writeValueAsString(jackson3Result)).isEqualTo(json);
+    }
 
     @Test
     void testSingularFactory() {
