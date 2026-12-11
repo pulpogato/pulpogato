@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - name: Run Renovate config validator
         run: >-
-          ./npmw exec --yes --allow-scripts=re2 --package=renovate@45.20.1 --
+          ./npmw exec --yes --allow-scripts=re2 --package=renovate@45.20.3 --
           renovate-config-validator --no-global .github/renovate.json
 
   prepare:
