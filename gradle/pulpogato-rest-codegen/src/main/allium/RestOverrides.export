@@ -1,0 +1,9 @@
+initial done false
+initial result MissingOwner
+input base base
+input deletion deletion
+input addition addition
+output result result
+output login login
+coverage login
+witness ReplacesExistingEnum base=OldEnum,deletion=Delete,addition=Add,result=NewEnum
