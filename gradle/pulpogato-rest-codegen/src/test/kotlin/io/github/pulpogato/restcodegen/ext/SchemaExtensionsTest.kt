@@ -1,13 +1,38 @@
 package io.github.pulpogato.restcodegen.ext
 
+import io.github.pulpogato.restcodegen.Context
+import io.swagger.v3.oas.models.OpenAPI
 import io.swagger.v3.oas.models.media.Schema
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
 
 class SchemaExtensionsTest {
+    @ParameterizedTest
+    @ValueSource(strings = ["property", "map", "array"])
+    fun `string-or-array unions use their custom deserializer without JsonFormat`(position: String) {
+        val union =
+            Schema<Any>().apply {
+                oneOf = listOf(schema("string", "null"), arrayOfItems(schema("string")))
+            }
+        val value =
+            when (position) {
+                "map" -> schema("object").apply { additionalProperties = union }
+                "array" -> arrayOfItems(union)
+                else -> union
+            }
+
+        val (type, definition) = referenceAndDefinition(Context(OpenAPI(), "fpt", emptyList()), "value", value)!!
+
+        assertThat(type.toString())
+            .contains("SingularOrPlural<java.lang.String>")
+            .doesNotContain("JsonFormat")
+        assertThat(definition).isNull()
+    }
+
     @Test
     fun `className converts key to PascalCase`() {
         val entry = mapOf("test-key" to Schema<Any>()).entries.first()
