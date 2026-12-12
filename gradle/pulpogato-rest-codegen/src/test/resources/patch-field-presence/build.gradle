@@ -1,0 +1,23 @@
+apply plugin: 'java'
+
+// The outer build resolves these jars so TestKit can run without a separate dependency cache.
+def fixtureClasspath = files(providers.gradleProperty('fixtureClasspath').map { it.split(File.pathSeparator) })
+dependencies {
+    implementation fixtureClasspath
+    annotationProcessor fixtureClasspath
+}
+
+sourceSets.main.java {
+    srcDir layout.buildDirectory.dir('main')
+    srcDir providers.gradleProperty('commonSources')
+    include 'com/example/rest/api/ThingsApi.java'
+    include providers.gradleProperty('commonSourceIncludes').get().split(',')
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('generateFixture')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
