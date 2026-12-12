@@ -18,8 +18,9 @@
         "schemastore/schemastore",
         "typesafegithub/github-actions-typing"
       ],
-      "schedule": ["* * * * 5"],
+      "schedule": ["* 9 * * 5"],
       "timezone": "America/Los_Angeles",
+      "prHourlyLimit": 0,
       "updateNotScheduled": false,
       "minimumReleaseAge": "0 days"
     },
