@@ -8,6 +8,16 @@
   "internalChecksFilter": "strict",
   "packageRules": [
     {
+      "description": "Limit Renovate self-updates to one PR per week",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["npm"],
+      "matchFileNames": [".github/workflows/build.yml"],
+      "matchPackageNames": ["renovate"],
+      "schedule": ["* 9 * * 4"],
+      "timezone": "America/Los_Angeles",
+      "prHourlyLimit": 1
+    },
+    {
       "description": "Update pinned schema revisions weekly on Fridays",
       "matchManagers": ["custom.regex"],
       "matchDatasources": ["github-digest"],
