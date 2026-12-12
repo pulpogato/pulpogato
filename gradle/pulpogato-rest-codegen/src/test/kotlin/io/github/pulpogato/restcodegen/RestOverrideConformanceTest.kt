@@ -1,7 +1,7 @@
 package io.github.pulpogato.restcodegen
 
+import io.github.pulpogato.restcodegen.conformance.RestOverridesState
 import io.github.rahulsom.formal.support.StateTable
-import io.github.rahulsom.formal.support.TlcStates
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Test
@@ -15,14 +15,15 @@ class RestOverrideConformanceTest {
 
     @Test
     fun `generated Java agrees with the REST override models`() {
-        val inputColumns = listOf("base", "deletion", "addition")
-        val columns = inputColumns + listOf("result", "login")
         val tla =
-            TlcStates
-                .read(export("tlaplus", "dump"), columns + "stage")
-                .filter { it.getValue("stage") == "2" }
-        val alloy = StateTable.read(export("alloy", "tsv"), columns)
-        val allium = StateTable.read(export("allium", "tsv"), columns)
+            RestOverridesState.stream().use { states ->
+                states
+                    .filter { it.stage() == 2 }
+                    .map { OverrideState(it.base(), it.deletion(), it.addition(), it.result(), it.login()) }
+                    .toList()
+            }
+        val alloy = readTable("alloy")
+        val allium = readTable("allium")
 
         val expectedInputs =
             listOf("MissingOwner", "MissingType", "PlainType", "OldEnum").flatMap { base ->
@@ -31,25 +32,24 @@ class RestOverrideConformanceTest {
                 }
             }
         mapOf("TLA+" to tla, "Alloy" to alloy, "Allium" to allium).forEach { (model, rows) ->
-            assertThat(rows.map { row -> inputColumns.map(row::getValue) })
+            assertThat(rows.map { it.inputs })
                 .describedAs("%s input coverage", model)
                 .containsExactlyInAnyOrderElementsOf(expectedInputs)
         }
-        val expected = tla.map { row -> columns.map(row::getValue) }
-        assertThat(alloy.map { row -> columns.map(row::getValue) })
+        assertThat(alloy)
             .describedAs("Alloy results")
-            .containsExactlyInAnyOrderElementsOf(expected)
-        assertThat(allium.map { row -> columns.map(row::getValue) })
+            .containsExactlyInAnyOrderElementsOf(tla)
+        assertThat(allium)
             .describedAs("Allium results")
-            .containsExactlyInAnyOrderElementsOf(expected)
+            .containsExactlyInAnyOrderElementsOf(tla)
 
         val cases =
             tla.flatMap { row ->
                 val split = OverrideCase(row, "common/z-delete", "module/a-add", "split")
-                if (row.getValue("deletion") == "Delete" && row.getValue("addition") == "Add") {
-                    val reversed = row + ("result" to "PlainType")
+                if (row.deletion == "Delete" && row.addition == "Add") {
+                    val reversed = row.copy(result = "PlainType")
                     val sameDirectory =
-                        if (row.getValue("base") == "OldEnum") {
+                        if (row.base == "OldEnum") {
                             listOf(
                                 OverrideCase(row, "common/a-delete", "common/z-add", "common"),
                                 OverrideCase(row, "module/a-delete", "module/z-add", "variant"),
@@ -78,27 +78,46 @@ class RestOverrideConformanceTest {
         }
     }
 
+    private data class OverrideState(
+        val base: String,
+        val deletion: String,
+        val addition: String,
+        val result: String,
+        val login: Boolean,
+    ) {
+        val inputs get() = listOf(base, deletion, addition)
+    }
+
     private data class OverrideCase(
-        val row: Map<String, String>,
+        val row: OverrideState,
         val deleteFile: String,
         val addFile: String,
         val placement: String,
     ) {
-        val name = listOf(row.getValue("base"), row.getValue("deletion"), row.getValue("addition"), placement).joinToString("-")
+        val name = (row.inputs + placement).joinToString("-")
     }
 
-    private fun export(
-        language: String,
-        extension: String,
-    ): Path = Path.of(checkNotNull(System.getProperty("formal.$language.exportDirectory")), "RestOverrides.states.$extension")
+    private fun readTable(language: String): List<OverrideState> {
+        val exportDirectory = checkNotNull(System.getProperty("formal.$language.exportDirectory"))
+        val columns = listOf("base", "deletion", "addition", "result", "login")
+        return StateTable.read(Path.of(exportDirectory, "RestOverrides.states.tsv"), columns).map { row ->
+            OverrideState(
+                row.getValue("base"),
+                row.getValue("deletion"),
+                row.getValue("addition"),
+                row.getValue("result"),
+                row.getValue("login").lowercase().toBooleanStrict(),
+            )
+        }
+    }
 
     private fun writeOverrides(
         directory: File,
         case: OverrideCase,
     ) {
-        val base = case.row.getValue("base")
-        val deletion = case.row.getValue("deletion")
-        val addition = case.row.getValue("addition")
+        val base = case.row.base
+        val deletion = case.row.deletion
+        val addition = case.row.addition
         val type =
             when (base) {
                 "MissingOwner", "MissingType" -> ""
@@ -136,12 +155,12 @@ class RestOverrideConformanceTest {
         val row = case.row
         val generated = File(directory, "build/main/com/example/rest/schemas/Thing.java")
         val java = assertThat(generated.readText()).describedAs(case.name)
-        if (row.getValue("login").lowercase().toBooleanStrict()) {
+        if (row.login) {
             java.contains("String login")
         } else {
             java.doesNotContain("String login")
         }
-        when (val result = row.getValue("result")) {
+        when (val result = row.result) {
             "MissingOwner" -> {
                 java.doesNotContain(" owner;", "getOwner()", "class Owner", "getType()")
             }

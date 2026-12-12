@@ -1,4 +1,5 @@
 import com.adarshr.gradle.testlogger.theme.ThemeType
+import org.gradle.process.CommandLineArgumentProvider
 
 buildscript {
     repositories {
@@ -30,6 +31,7 @@ alloy {
 
 tlaplus {
     repository()
+    bindingPackage.set("io.github.pulpogato.restcodegen.conformance")
     exportStates.set(true)
 }
 
@@ -79,6 +81,30 @@ gradlePlugin {
     }
 }
 
+class PatchFixtureArguments(
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val commonSources: Directory,
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    val catalog: RegularFile,
+) : CommandLineArgumentProvider {
+    override fun asArguments() =
+        listOf(
+            "-DpatchFixture.commonSources=${commonSources.asFile.absolutePath}",
+            "-DpatchFixture.catalog=${catalog.asFile.absolutePath}",
+        )
+}
+
+tasks.test {
+    jvmArgumentProviders.add(
+        PatchFixtureArguments(
+            layout.projectDirectory.dir("../../pulpogato-common/src/main/java"),
+            layout.projectDirectory.file("../libs.versions.toml"),
+        ),
+    )
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
 }
@@ -104,6 +130,7 @@ pitest {
             "io.github.pulpogato.restcodegen.RestCodegenPluginTest",
             // PIT workers do not receive the verifier exports configured for Gradle Test tasks.
             "io.github.pulpogato.restcodegen.RestOverrideConformanceTest",
+            "io.github.pulpogato.restcodegen.PatchFieldPresenceConformanceTest",
         ),
     )
 }
