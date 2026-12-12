@@ -11,6 +11,7 @@ dgsClient = "12.1.1"
 download = "5.7.0"
 errorprone = "2.53.0"
 errorpronePlugin = "5.2.0"
+formalGradle = "0.1.0-rc.4"
 groovy = "6.0.1"
 jackson2 = "2.23.0"
 jackson3 = "3.3.0"
@@ -140,6 +141,9 @@ asciidoctor = { id = "org.asciidoctor.jvm", version.ref = "asciidoctor" }
 dgs = { id = "com.netflix.dgs.codegen", version.ref = "dgs" }
 download = { id = "de.undercouch.download", version.ref = "download" }
 errorprone = { id = "net.ltgt.errorprone", version.ref = "errorpronePlugin" }
+formal-allium = { id = "io.github.rahulsom.formal.allium", version.ref = "formalGradle" }
+formal-alloy = { id = "io.github.rahulsom.formal.alloy", version.ref = "formalGradle" }
+formal-tlaplus = { id = "io.github.rahulsom.formal.tlaplus", version.ref = "formalGradle" }
 javaLibrary = { id = "java-library" }
 nullaway = { id = "net.ltgt.nullaway", version.ref = "nullawayPlugin" }
 pitest = { id = "info.solidsoft.pitest", version.ref = "pitestPlugin" }

@@ -1,0 +1,39 @@
+-- allium: 3
+
+-- Each snapshot projects at most one deletion and one addition onto thing.owner.type.
+enum Base { MissingOwner | MissingType | PlainType | OldEnum }
+enum Shape { MissingOwner | MissingType | PlainType | OldEnum | NewEnum }
+enum Deletion { Keep | Delete }
+enum Addition { Skip | Add }
+
+entity Override {
+    base: Base
+    deletion: Deletion
+    addition: Addition
+    result: Shape
+    done: Boolean
+    delete_first: true
+    login: base != MissingOwner
+    can_add: addition = Add and (base != OldEnum or (deletion = Delete and delete_first))
+    drops_enum: deletion = Delete and (base = OldEnum or (not delete_first and addition = Add))
+
+    expected: if addition = Add and (base != OldEnum or deletion = Delete): NewEnum
+              else if base = OldEnum and deletion = Delete and addition = Skip: PlainType
+              else: base
+
+    invariant FinalShape {
+        done implies result = expected
+    }
+}
+
+given { item: Override }
+
+rule ApplyOverrides {
+    when: Generate()
+    requires: not item.done
+    ensures: item.done = true
+    ensures: item.result = if item.drops_enum and not item.delete_first: PlainType
+                          else if item.can_add: NewEnum
+                          else if item.drops_enum: PlainType
+                          else: item.base
+}

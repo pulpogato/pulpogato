@@ -9,10 +9,28 @@ buildscript {
 
 plugins {
     `kotlin-dsl`
+    alias(libs.plugins.formal.allium)
+    alias(libs.plugins.formal.alloy)
+    alias(libs.plugins.formal.tlaplus)
     alias(libs.plugins.testLogger)
     alias(libs.plugins.pitest)
     alias(libs.plugins.spotless)
     jacoco
+}
+
+allium {
+    repository()
+    exportStates.set(true)
+}
+
+alloy {
+    requireExpectations.set(true)
+    exportStates.set(true)
+}
+
+tlaplus {
+    repository()
+    exportStates.set(true)
 }
 
 repositories {
@@ -81,7 +99,13 @@ pitest {
     mutators.set(setOf("ALL"))
     outputFormats.set(setOf("XML", "HTML"))
     targetClasses.set(listOf("io.github.pulpogato.restcodegen.*"))
-    excludedTestClasses.set(listOf("io.github.pulpogato.restcodegen.RestCodegenPluginTest"))
+    excludedTestClasses.set(
+        listOf(
+            "io.github.pulpogato.restcodegen.RestCodegenPluginTest",
+            // PIT workers do not receive the verifier exports configured for Gradle Test tasks.
+            "io.github.pulpogato.restcodegen.RestOverrideConformanceTest",
+        ),
+    )
 }
 
 spotless {

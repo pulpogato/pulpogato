@@ -1,0 +1,5 @@
+input base Base
+input deletion Deletion
+input addition Addition
+output result result
+fixture login login base

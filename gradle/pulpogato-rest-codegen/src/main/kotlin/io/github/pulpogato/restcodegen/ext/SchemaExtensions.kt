@@ -1747,6 +1747,7 @@ private fun buildEnum(
     entry: Map.Entry<String, Schema<*>>,
     className: ClassName,
 ): TypeSpec {
+    val hasNullMember = entry.value.enum.any { it == null }
     val builder =
         TypeSpec
             .enumBuilder(className.simpleName())
@@ -1755,7 +1756,7 @@ private fun buildEnum(
             .addField(
                 FieldSpec
                     .builder(String::class.java, "value", Modifier.PRIVATE, Modifier.FINAL)
-                    .addAnnotation(jsonValue())
+                    .apply { if (!hasNullMember) addAnnotation(jsonValue()) }
                     .addJavadoc($$"$L", "The value of the enum")
                     .build(),
             )
@@ -1773,6 +1774,49 @@ private fun buildEnum(
             val enumName = it ?: "null"
             builder.addEnumConstant(enumValue, TypeSpec.anonymousClassBuilder($$"$S", enumName).build())
         }
+
+    if (hasNullMember) {
+        val jsonNull = className.nestedClass("JsonNull")
+        builder.addMethod(
+            MethodSpec
+                .methodBuilder("jsonValue")
+                .addModifiers(Modifier.PRIVATE)
+                .addAnnotation(jsonValue())
+                .returns(Any::class.java)
+                .addStatement($$"return this == NULL ? $T.INSTANCE : this.value", jsonNull)
+                .build(),
+        )
+
+        // Jackson builds its enum lookup from the string form of each @JsonValue result.
+        // The separate value can supply the legacy key and still serialize as JSON null.
+        builder.addType(
+            TypeSpec
+                .classBuilder(jsonNull.simpleName())
+                .addModifiers(Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
+                .addField(
+                    FieldSpec
+                        .builder(jsonNull, "INSTANCE", Modifier.PRIVATE, Modifier.STATIC, Modifier.FINAL)
+                        .initializer($$"new $T()", jsonNull)
+                        .build(),
+                ).addMethod(
+                    MethodSpec
+                        .methodBuilder("jsonValue")
+                        .addModifiers(Modifier.PRIVATE)
+                        .addAnnotation(jsonValue())
+                        .returns(ClassName.get(String::class.java).annotated(Annotations.nullable()))
+                        .addStatement("return null")
+                        .build(),
+                ).addMethod(
+                    MethodSpec
+                        .methodBuilder("toString")
+                        .addModifiers(Modifier.PUBLIC)
+                        .addAnnotation(Types.OVERRIDE)
+                        .returns(String::class.java)
+                        .addStatement($$"return $S", "null")
+                        .build(),
+                ).build(),
+        )
+    }
 
     // Add explicit constructor
     builder.addMethod(

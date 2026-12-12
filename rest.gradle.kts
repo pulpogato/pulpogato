@@ -160,6 +160,33 @@ tasks {
     }
 }
 
+if (variant == "fpt") {
+    val testSourceSet = sourceSets.test.get()
+    val mainSourceSet = sourceSets.main.get()
+    val baselineEnumRuntime =
+        configurations.detachedConfiguration(
+            libs.commonJackson2CoreBaseline.get(),
+            libs.commonJackson3CoreBaseline.get(),
+            libs.commonSpringWebBaseline.get(),
+            libs.assertj.get(),
+            libs.junit.get(),
+            libs.junitPlatformLauncher.get(),
+        )
+    val testWithBaselineJackson =
+        tasks.register<Test>("testWithBaselineJackson") {
+            group = LifecycleBasePlugin.VERIFICATION_GROUP
+            description = "Tests generated nullable enums with the minimum supported Jackson versions."
+            javaLauncher.set(javaToolchains.launcherFor(java.toolchain))
+            val testClasses = testSourceSet.output.classesDirs
+            testClassesDirs = testClasses
+            classpath = files(testClasses, mainSourceSet.output.classesDirs, baselineEnumRuntime)
+            include("**/NullableEnumTest.class")
+        }
+    tasks.check {
+        dependsOn(testWithBaselineJackson)
+    }
+}
+
 nullaway {
     // Rely on JSpecify @NullMarked package-info.java files rather than an AnnotatedPackages allowlist.
     // Generated sources aren't null-marked yet, so this is currently a no-op until that lands.
