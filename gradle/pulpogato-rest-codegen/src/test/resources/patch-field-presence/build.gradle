@@ -1,0 +1,38 @@
+apply plugin: 'java'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation libs.jackson2Core
+    implementation libs.jackson3Core
+    implementation libs.commonsLang3
+    implementation libs.springWeb
+    compileOnly libs.jspecify
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+
+    testImplementation libs.junit
+    testImplementation libs.assertj
+    testRuntimeOnly libs.junitPlatformLauncher
+}
+
+sourceSets.main.java {
+    srcDir layout.buildDirectory.dir('main')
+    srcDir providers.gradleProperty('commonSources')
+    include 'com/example/rest/api/ThingsApi.java'
+    include 'io/github/pulpogato/common/NullableOptional.java'
+    include 'io/github/pulpogato/common/PulpogatoType.java'
+    include 'io/github/pulpogato/common/annotations/Generated.java'
+    include 'io/github/pulpogato/common/jackson/NullableOptionalJackson*.java'
+    include 'io/github/pulpogato/common/util/CodeBuilder.java'
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('generateFixture')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
