@@ -760,6 +760,11 @@ body.article {
     color: var(--docs-ink);
 }
 
+#content .tableblock code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
 #content .listingblock pre,
 #content .listingblock pre.rouge {
     background: var(--docs-code);
@@ -796,6 +801,18 @@ body.article {
     background: var(--docs-active);
     color: var(--docs-accent);
     font-weight: 650;
+}
+
+@media screen and (max-width: 767px) {
+    #toc.toc2 > ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.5rem;
+    }
+
+    #toc.toc2 ul ul {
+        display: none;
+    }
 }
 
 @media screen and (min-width: 768px) {
@@ -897,324 +914,262 @@ body.article {
 <div id="toc" class="toc2">
 <div id="toctitle"></div>
 <ul class="sectlevel1">
-<li><a href="#_installation">Installation</a>
+<li><a href="#tutorials">Tutorials</a>
 <ul class="sectlevel2">
-<li><a href="#_maven_central">Maven Central</a></li>
-<li><a href="#_github_packages">GitHub Packages</a></li>
-<li><a href="#_jitpack">Jitpack</a></li>
-<li><a href="#_sonatype_snapshots">Sonatype Snapshots</a></li>
+<li><a href="#first-rest-call">Your first REST call</a></li>
 </ul>
 </li>
-<li><a href="#_available_versions">Available versions</a>
+<li><a href="#how-to">How-to guides</a>
 <ul class="sectlevel2">
-<li><a href="#_shared_modules">Shared modules</a></li>
+<li><a href="#rest-clients">Configure a REST client</a></li>
+<li><a href="#pagination">Paginate REST results</a></li>
+<li><a href="#webhooks">Handle webhook deliveries</a></li>
+<li><a href="#graphql-clients">Execute GraphQL queries</a></li>
+<li><a href="#github-files">Parse GitHub repository files</a></li>
+<li><a href="#app-authentication">Authenticate as a GitHub App</a></li>
+<li><a href="#configure-cache">Configure HTTP caching</a></li>
+<li><a href="#rate-limit-metrics">Monitor GitHub rate limits</a></li>
 </ul>
 </li>
-<li><a href="#_usage">Usage</a>
+<li><a href="#reference">Reference</a>
 <ul class="sectlevel2">
-<li><a href="#_rest_api_clients">REST API Clients</a></li>
-<li><a href="#_webhook_example">Webhook Example</a></li>
-<li><a href="#_graphql_clients">GraphQL Clients</a></li>
-<li><a href="#_github_files_example">GitHub Files Example</a></li>
+<li><a href="#installation">Install Pulpogato</a></li>
+<li><a href="#redirect-handling">REST redirect behavior</a></li>
+<li><a href="#file-models">Supported repository files</a></li>
+<li><a href="#jwt-reference">JWT behavior</a></li>
+<li><a href="#cache-reference">Cache reference</a></li>
+<li><a href="#rate-limit-reference">Rate limit metric names and tags</a></li>
 </ul>
 </li>
-<li><a href="#_github_app_jwt_authentication">GitHub App JWT Authentication</a>
+<li><a href="#explanation">Explanation</a>
 <ul class="sectlevel2">
-<li><a href="#_jwt_filter_setup">JWT Filter Setup</a></li>
-<li><a href="#_jwt_interceptor_setup_restclient">JWT Interceptor Setup (RestClient)</a></li>
+<li><a href="#client-choices">Choose an API and HTTP client</a></li>
+<li><a href="#generated-models">Schemas, variants, and generated models</a></li>
+<li><a href="#webhook-dispatch">How webhook dispatch works</a></li>
+<li><a href="#cache-freshness">HTTP freshness and revalidation</a></li>
+<li><a href="#cache-identity">Credential isolation and cache lifetime</a></li>
 </ul>
 </li>
-<li><a href="#_http_caching">HTTP Caching</a>
+<li><a href="#contributing">Contributing</a>
 <ul class="sectlevel2">
-<li><a href="#_basic_caching_setup">Basic Caching Setup</a></li>
-<li><a href="#_cache_metrics_setup">Cache Metrics Setup</a></li>
-<li><a href="#_advanced_caching_options">Advanced Caching Options</a></li>
-<li><a href="#_basic_caching_setup_restclient">Basic Caching Setup (RestClient)</a></li>
-<li><a href="#_advanced_caching_options_restclient">Advanced Caching Options (RestClient)</a></li>
-</ul>
-</li>
-<li><a href="#_rate_limit_metrics">Rate Limit Metrics</a>
-<ul class="sectlevel2">
-<li><a href="#_basic_metrics_setup">Basic Metrics Setup</a></li>
-<li><a href="#_advanced_metrics_options">Advanced Metrics Options</a></li>
-<li><a href="#_basic_metrics_setup_restclient">Basic Metrics Setup (RestClient)</a></li>
-<li><a href="#_advanced_metrics_options_restclient">Advanced Metrics Options (RestClient)</a></li>
+<li><a href="#_build_the_library">Build the library</a></li>
+<li><a href="#_check_dependency_compatibility">Check dependency compatibility</a></li>
+<li><a href="#_build_performance">Build performance</a></li>
+<li><a href="#_automatically_generated_tests">Automatically generated tests</a></li>
+<li><a href="#_record_an_integration_test">Record an integration test</a></li>
+<li><a href="#_add_a_webhook_fixture">Add a webhook fixture</a></li>
+<li><a href="#_extend_a_rest_schema">Extend a REST schema</a></li>
+<li><a href="#_build_and_edit_the_documentation">Build and edit the documentation</a></li>
+<li><a href="#_update_pinned_schemas">Update pinned schemas</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
 <div id="content">
-<div class="sect1">
-<h2 id="_installation">Installation</h2>
+<div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>For releases, you can use <a href="https://central.sonatype.com/">Maven Central</a>, <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#using-a-published-package">GitHub Packages</a>, or <a href="https://jitpack.io">JitPack</a>.</p>
+<p>If you are new to Pulpogato, start with <a href="#first-rest-call">your first REST call</a>.</p>
 </div>
-<div class="paragraph">
-<p>The maven group id is <code>io.github.pulpogato</code>.
-Most maven artifact ids are <code>pulpogato-&lt;api-type&gt;-&lt;gh-version&gt;</code>.
-The <code>api-type</code> is one of <code>graphql</code> or <code>rest</code>.
-The <code>gh-version</code> is one of <code>ghec</code>,<code>fpt</code>, or <code>ghes-&lt;GHES-version&gt;</code>.
-To align versions across all Pulpogato modules, use the artifact <code>pulpogato-bom</code>.</p>
 </div>
+</div>
+<div class="sect1">
+<h2 id="tutorials">Tutorials</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p>Look at <a href="https://github.com/pulpogato/pulpogato-demo">the demo project</a> for a working example.</p>
+<p>Follow this exercise from an empty directory to a working GitHub API call.
+It uses public GitHub (<code>fpt</code>) and Spring&#8217;s blocking RestClient.</p>
 </div>
 <div class="sect2">
-<h3 id="_maven_central">Maven Central</h3>
+<h3 id="first-rest-call">Your first REST call</h3>
 <div class="paragraph">
-<p>This would be the URL for Maven Central.</p>
+<p>You will create a small Java application that prints the login of your authenticated GitHub user.
+You need JDK 21, a Gradle installation that supports Java 21, a GitHub account, and access to Maven Central and <code>api.github.com</code>.
+Run the commands from the project directory you create below.</p>
+</div>
+<div class="sect3">
+<h4 id="_create_the_project">Create the project</h4>
+<div class="paragraph">
+<p>Create an empty directory called <code>pulpogato-first-call</code> with these files:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code>https://repo.maven.apache.org/maven2/</code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_github_packages">GitHub Packages</h3>
-<div class="paragraph">
-<p>This would be the URL for GitHub Packages.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code>https://maven.pkg.github.com/pulpogato/pulpogato</code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_jitpack">Jitpack</h3>
-<div class="paragraph">
-<p>This would be the URL for Jitpack.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code>https://jitpack.io/</code></pre>
+<pre class="rouge highlight"><code data-lang="text">pulpogato-first-call/
+  settings.gradle.kts
+  build.gradle.kts
+  src/main/java/FirstCall.java</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Jitpack uses a different groupId for the artifact, though.
-Instead of <code>io.github.pulpogato</code>, you would use <code>com.github.pulpogato.pulpogato</code>.</p>
+<p>Put this in <code>settings.gradle.kts</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="kotlin"><span class="n">rootProject</span><span class="p">.</span><span class="n">name</span> <span class="p">=</span> <span class="s">"pulpogato-first-call"</span></code></pre>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_sonatype_snapshots">Sonatype Snapshots</h3>
 <div class="paragraph">
-<p>For snapshots, use this url.</p>
+<p>Put this in <code>build.gradle.kts</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code>https://central.sonatype.com/repository/maven-snapshots/</code></pre>
-</div>
-</div>
-<details>
-<summary class="title">Example in a Gradle kotlin build script</summary>
-<div class="content">
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="kotlin"><span class="c1">// These properties can also be set in gradle.properties</span>
-<span class="nf">ext</span> <span class="p">{</span>
-    <span class="k">set</span><span class="p">(</span><span class="s">"ghVersion"</span><span class="p">,</span> <span class="s">"fpt"</span><span class="p">)</span>
-    <span class="k">set</span><span class="p">(</span><span class="s">"pulpogatoVersion"</span><span class="p">,</span> <span class="s">"3.14.0"</span><span class="p">)</span>
+<pre class="rouge highlight"><code data-lang="kotlin"><span class="nf">plugins</span> <span class="p">{</span>
+    <span class="n">application</span>
 <span class="p">}</span>
 
 <span class="nf">repositories</span> <span class="p">{</span>
     <span class="nf">mavenCentral</span><span class="p">()</span>
 <span class="p">}</span>
 
-<span class="kd">val</span> <span class="py">ghVersion</span><span class="p">:</span> <span class="nc">String</span> <span class="k">by</span> <span class="n">project</span><span class="p">.</span><span class="n">ext</span>
-<span class="kd">val</span> <span class="py">pulpogatoVersion</span><span class="p">:</span> <span class="nc">String</span> <span class="k">by</span> <span class="n">project</span><span class="p">.</span><span class="n">ext</span>
+<span class="nf">java</span> <span class="p">{</span>
+    <span class="nf">toolchain</span> <span class="p">{</span>
+        <span class="n">languageVersion</span><span class="p">.</span><span class="k">set</span><span class="p">(</span><span class="nc">JavaLanguageVersion</span><span class="p">.</span><span class="nf">of</span><span class="p">(</span><span class="mi">21</span><span class="p">))</span>
+    <span class="p">}</span>
+<span class="p">}</span>
 
 <span class="nf">dependencies</span> <span class="p">{</span>
-    <span class="nf">implementation</span><span class="p">(</span><span class="nf">platform</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-bom:${pulpogatoVersion}"</span><span class="p">))</span>
-    <span class="c1">// Use enforcedPlatform(...) instead of platform(...) for strict version enforcement.</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="nf">platform</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-bom:3.14.0"</span><span class="p">))</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-rest-fpt"</span><span class="p">)</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"org.springframework.boot:spring-boot-starter-web:4.2.0"</span><span class="p">)</span>
+<span class="p">}</span>
 
-    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-rest-${ghVersion}"</span><span class="p">)</span>
-    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-graphql-${ghVersion}"</span><span class="p">)</span>
-    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-github-files"</span><span class="p">)</span>
-    <span class="nf">implementation</span><span class="p">(</span><span class="s">"org.springframework.boot:spring-boot-starter-webflux:4.2.0"</span><span class="p">)</span>
-    <span class="nf">implementation</span><span class="p">(</span><span class="s">"com.netflix.graphql.dgs:graphql-dgs-client:12.2.0"</span><span class="p">)</span>
+<span class="nf">application</span> <span class="p">{</span>
+    <span class="n">mainClass</span><span class="p">.</span><span class="k">set</span><span class="p">(</span><span class="s">"FirstCall"</span><span class="p">)</span>
 <span class="p">}</span></code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>The BOM keeps Pulpogato dependencies on the same release.
+The <code>rest-fpt</code> module contains the REST client for public GitHub.
+The Spring starter supplies the HTTP and JSON support used by this example.</p>
 </div>
-</details>
 </div>
+<div class="sect3">
+<h4 id="_supply_a_github_token">Supply a GitHub token</h4>
+<div class="paragraph">
+<p>Create a <a href="https://github.com/settings/personal-access-tokens/new">fine-grained personal access token</a> for your account.
+This exercise only reads your own user profile and does not require repository access.
+Set the token as the <code>GITHUB_TOKEN</code> environment variable in the terminal where you will run Gradle.
+For example, if you already use GitHub CLI and are signed in, run:</p>
 </div>
-</div>
-<div class="sect1">
-<h2 id="_available_versions">Available versions</h2>
-<div class="sectionbody">
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">GitHub Version</th>
-<th class="tableblock halign-left valign-top">GraphQL</th>
-<th class="tableblock halign-left valign-top">REST</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en">FPT</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-fpt/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-fpt?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-fpt/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-fpt%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-fpt/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-fpt?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-fpt/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-fpt%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-cloud@latest">GHEC</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghec/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghec?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghec/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghec%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghec/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghec?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghec/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghec%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.23">GHES-3.23</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.23/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.23?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.23/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.23%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.23/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.23?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.23/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.23%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.22">GHES-3.22</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.22/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.22?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.22/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.22%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.22/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.22?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.22/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.22%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.21">GHES-3.21</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.21/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.21?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.21/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.21%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.21/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.21?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.21/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.21%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.20">GHES-3.20</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.20/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.20?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.20/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.20%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.20/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.20?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.20/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.20%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.19">GHES-3.19</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.19/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.19?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.19/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.19%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.19/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.19?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.19/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.19%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-</tbody>
-</table>
-<details>
-<summary class="title">EOL Versions</summary>
+<div class="listingblock">
 <div class="content">
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
+<pre class="rouge highlight"><code data-lang="shell"><span class="nb">export </span><span class="nv">GITHUB_TOKEN</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span>gh auth token<span class="si">)</span><span class="s2">"</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_call_github_and_print_your_login">Call GitHub and print your login</h4>
+<div class="paragraph">
+<p>Put this complete program in <code>src/main/java/FirstCall.java</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.UsersApi</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.restclient.RestClients</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.schemas.PrivateUser</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.schemas.PublicUser</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.http.HttpHeaders</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.web.client.RestClient</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">FirstCall</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kt">var</span> <span class="n">token</span> <span class="o">=</span> <span class="nc">System</span><span class="o">.</span><span class="na">getenv</span><span class="o">(</span><span class="s">"GITHUB_TOKEN"</span><span class="o">);</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">token</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">||</span> <span class="n">token</span><span class="o">.</span><span class="na">isBlank</span><span class="o">())</span> <span class="o">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nf">IllegalStateException</span><span class="o">(</span><span class="s">"Set GITHUB_TOKEN before running this program"</span><span class="o">);</span>
+        <span class="o">}</span>
+
+        <span class="kt">var</span> <span class="n">restClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+                <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer "</span> <span class="o">+</span> <span class="n">token</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">build</span><span class="o">();</span> <i class="conum" data-value="1"></i><b>(1)</b>
+
+        <span class="nc">RestClients</span> <span class="n">restClients</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">RestClients</span><span class="o">(</span><span class="n">restClient</span><span class="o">);</span> <i class="conum" data-value="2"></i><b>(2)</b>
+        <span class="nc">UsersApi</span> <span class="n">api</span> <span class="o">=</span> <span class="n">restClients</span><span class="o">.</span><span class="na">getUsersApi</span><span class="o">();</span> <i class="conum" data-value="3"></i><b>(3)</b>
+        <span class="kt">var</span> <span class="n">authenticated</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="na">getAuthenticated</span><span class="o">();</span> <i class="conum" data-value="4"></i><b>(4)</b>
+
+        <span class="kt">var</span> <span class="n">login</span> <span class="o">=</span> <span class="k">switch</span> <span class="o">(</span><span class="n">authenticated</span><span class="o">.</span><span class="na">getBody</span><span class="o">())</span> <span class="o">{</span>
+            <span class="k">case</span> <span class="nc">PublicUser</span> <span class="n">user</span> <span class="o">-&gt;</span> <span class="n">user</span><span class="o">.</span><span class="na">getLogin</span><span class="o">();</span>
+            <span class="k">case</span> <span class="nc">PrivateUser</span> <span class="n">user</span> <span class="o">-&gt;</span> <span class="n">user</span><span class="o">.</span><span class="na">getLogin</span><span class="o">();</span>
+            <span class="k">case</span> <span class="kc">null</span> <span class="o">-&gt;</span> <span class="k">throw</span> <span class="k">new</span> <span class="nc">IllegalStateException</span><span class="o">(</span><span class="s">"GitHub returned an empty response"</span><span class="o">);</span>
+            <span class="k">default</span> <span class="o">-&gt;</span> <span class="k">throw</span> <span class="k">new</span> <span class="nc">IllegalStateException</span><span class="o">(</span><span class="s">"GitHub returned an unexpected user representation"</span><span class="o">);</span>
+        <span class="o">};</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hello, "</span> <span class="o">+</span> <span class="n">login</span> <span class="o">+</span> <span class="s">"!"</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
 <tr>
-<th class="tableblock halign-left valign-top">GitHub Version</th>
-<th class="tableblock halign-left valign-top">GraphQL</th>
-<th class="tableblock halign-left valign-top">REST</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.18">GHES-3.18</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.18/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.18?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.18/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.18?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.17">GHES-3.17</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.17/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.17?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.17/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.17?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.16">GHES-3.16</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.16/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.16?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.16/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.16?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.15">GHES-3.15</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.15/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.15?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.15/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.15?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.14">GHES-3.14</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.14/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.14?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.14/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.14?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.13">GHES-3.13</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.13/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.13?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.13/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.13?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.12">GHES-3.12</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.12/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.12?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.12/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.12?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.11">GHES-3.11</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.11/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.11?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.11/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.11?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Configure the GitHub API URL and bearer token.</td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.10">GHES-3.10</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.10/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.10?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.10/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.10?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Wrap the configured Spring RestClient in Pulpogato&#8217;s client factory.</td>
 </tr>
-</tbody>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>Select the generated Users API.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="4"></i><b>4</b></td>
+<td>Request the authenticated user&#8217;s profile.</td>
+</tr>
 </table>
 </div>
-</details>
-<div class="sect2">
-<h3 id="_shared_modules">Shared modules</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 66.6666%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Module</th>
-<th class="tableblock halign-left valign-top">Version</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><strong>pulpogato-common</strong></p>
+<div class="paragraph">
+<p>The token determines whether GitHub returns a public or private user representation.
+The switch handles both.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_run_the_application">Run the application</h4>
+<div class="paragraph">
+<p>From <code>pulpogato-first-call</code>, run:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">gradle <span class="nt">--no-daemon</span> run</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>Shared types used by both REST and GraphQL modules, such as common models and utilities.</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-common/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-common?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-common/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-common%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><strong>pulpogato-bom</strong></p>
+<p>Alongside Gradle&#8217;s output, you should see your own login:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="text">Hello, YOUR_GITHUB_LOGIN!</code></pre>
+</div>
 </div>
 <div class="paragraph">
-<p>BOM to align versions across all Pulpogato modules.
-It is recommended to use this BOM in your build system to ensure all Pulpogato modules are on the same version.</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-bom/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-bom?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-bom/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-bom%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
-<p><strong>pulpogato-github-files</strong></p>
+<p>If the program reports that <code>GITHUB_TOKEN</code> is missing, set it in the same terminal and run again.
+If GitHub returns <code>401 Unauthorized</code>, replace the token with a valid, unexpired token.</p>
 </div>
 <div class="paragraph">
-<p>Supports parsing Actions, Workflows, and Release configuration files.</p>
-</div></div></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-github-files/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-github-files?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-github-files/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-github-files%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
-</tr>
-</tbody>
-</table>
+<p>You have configured an HTTP client, selected a generated API, and decoded GitHub&#8217;s response into a Java model.
+Continue with <a href="#pagination">Paginate REST results</a> to work with list endpoints, or read <a href="#client-choices">Choose an API and HTTP client</a> before adding other client styles.</p>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_usage">Usage</h2>
+<h2 id="how-to">How-to guides</h2>
 <div class="sectionbody">
+<div id="_usage" class="paragraph">
+<p>Use these recipes when you already have an application and a specific task.
+For an introduction, follow <a href="#first-rest-call">your first REST call</a>.</p>
+</div>
 <div class="sect2">
-<h3 id="_rest_api_clients">REST API Clients</h3>
+<h3 id="rest-clients">Configure a REST client</h3>
+<div id="_rest_api_clients" class="paragraph">
+<p>These recipes assume the dependencies and token setup from <a href="#first-rest-call">your first REST call</a>.
+Use a token that returns the public-user representation for these examples.
+For handling both public and private representations, use the switch in the tutorial.
+The WebClient variants also need <code>spring-boot-starter-webflux</code>; see <a href="#installation">Install Pulpogato</a>.</p>
+</div>
 <div class="sect3">
 <h4 id="_webclient">WebClient</h4>
 <div class="paragraph">
@@ -1226,6 +1181,9 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.RestClients</span><span class="o">;</span>
 <span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.UsersApi</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.schemas.PublicUser</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.http.HttpHeaders</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.web.reactive.function.client.WebClient</span><span class="o">;</span>
 
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">RestExample</span> <span class="o">{</span>
     <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
@@ -1238,7 +1196,6 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
         <span class="nc">UsersApi</span> <span class="n">api</span> <span class="o">=</span> <span class="n">restClients</span><span class="o">.</span><span class="na">getUsersApi</span><span class="o">();</span> <i class="conum" data-value="3"></i><b>(3)</b>
         <span class="kt">var</span> <span class="n">authenticated</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="na">getAuthenticated</span><span class="o">();</span> <i class="conum" data-value="4"></i><b>(4)</b>
         <span class="kt">var</span> <span class="n">body</span> <span class="o">=</span> <span class="n">authenticated</span><span class="o">.</span><span class="na">getBody</span><span class="o">();</span>
-        <span class="n">assertThat</span><span class="o">(</span><span class="n">body</span><span class="o">).</span><span class="na">isInstanceOf</span><span class="o">(</span><span class="nc">PublicUser</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
         <span class="kt">var</span> <span class="n">publicUser</span> <span class="o">=</span> <span class="o">(</span><span class="nc">PublicUser</span><span class="o">)</span> <span class="n">body</span><span class="o">;</span>
         <span class="kt">var</span> <span class="n">login</span> <span class="o">=</span> <span class="n">publicUser</span><span class="o">.</span><span class="na">getLogin</span><span class="o">();</span>
 
@@ -1250,7 +1207,7 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Create a WebClient. You can also inject one.</td>
+<td>Create or inject a WebClient.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
@@ -1258,7 +1215,7 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
 </tr>
 <tr>
 <td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Get the UsersApi client. There are many more you can get.</td>
+<td>Select the generated UsersApi client.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="4"></i><b>4</b></td>
@@ -1276,6 +1233,9 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.reactive.RestClients</span><span class="o">;</span>
 <span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.reactive.UsersApi</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.schemas.PublicUser</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.http.HttpHeaders</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.web.reactive.function.client.WebClient</span><span class="o">;</span>
 
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">ReactiveRestExample</span> <span class="o">{</span>
     <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
@@ -1289,7 +1249,6 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
         <span class="kt">var</span> <span class="n">responseEntityMono</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="na">getAuthenticated</span><span class="o">();</span> <i class="conum" data-value="4"></i><b>(4)</b>
         <span class="kt">var</span> <span class="n">authenticated</span> <span class="o">=</span> <span class="n">responseEntityMono</span><span class="o">.</span><span class="na">block</span><span class="o">();</span> <i class="conum" data-value="5"></i><b>(5)</b>
         <span class="kt">var</span> <span class="n">body</span> <span class="o">=</span> <span class="n">authenticated</span><span class="o">.</span><span class="na">getBody</span><span class="o">();</span>
-        <span class="n">assertThat</span><span class="o">(</span><span class="n">body</span><span class="o">).</span><span class="na">isInstanceOf</span><span class="o">(</span><span class="nc">PublicUser</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
         <span class="kt">var</span> <span class="n">publicUser</span> <span class="o">=</span> <span class="o">(</span><span class="nc">PublicUser</span><span class="o">)</span> <span class="n">body</span><span class="o">;</span>
         <span class="kt">var</span> <span class="n">login</span> <span class="o">=</span> <span class="n">publicUser</span><span class="o">.</span><span class="na">getLogin</span><span class="o">();</span>
 
@@ -1301,7 +1260,7 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Create a WebClient. You can also inject one.</td>
+<td>Create or inject a WebClient.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
@@ -1309,7 +1268,7 @@ If you&#8217;re supporting multiple GitHub Apps or sites, you would export a fac
 </tr>
 <tr>
 <td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Get the reactive UsersApi client. There are many more you can get.</td>
+<td>Select the generated reactive UsersApi client.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="4"></i><b>4</b></td>
@@ -1334,6 +1293,9 @@ It uses the same generated API interfaces as the blocking <code>WebClient</code>
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.UsersApi</span><span class="o">;</span>
 <span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.api.restclient.RestClients</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">io.github.pulpogato.rest.schemas.PublicUser</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.http.HttpHeaders</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.web.client.RestClient</span><span class="o">;</span>
 
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">RestClientExample</span> <span class="o">{</span>
     <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
@@ -1346,7 +1308,6 @@ It uses the same generated API interfaces as the blocking <code>WebClient</code>
         <span class="nc">UsersApi</span> <span class="n">api</span> <span class="o">=</span> <span class="n">restClients</span><span class="o">.</span><span class="na">getUsersApi</span><span class="o">();</span> <i class="conum" data-value="3"></i><b>(3)</b>
         <span class="kt">var</span> <span class="n">authenticated</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="na">getAuthenticated</span><span class="o">();</span> <i class="conum" data-value="4"></i><b>(4)</b>
         <span class="kt">var</span> <span class="n">body</span> <span class="o">=</span> <span class="n">authenticated</span><span class="o">.</span><span class="na">getBody</span><span class="o">();</span>
-        <span class="n">assertThat</span><span class="o">(</span><span class="n">body</span><span class="o">).</span><span class="na">isInstanceOf</span><span class="o">(</span><span class="nc">PublicUser</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
         <span class="kt">var</span> <span class="n">publicUser</span> <span class="o">=</span> <span class="o">(</span><span class="nc">PublicUser</span><span class="o">)</span> <span class="n">body</span><span class="o">;</span>
         <span class="kt">var</span> <span class="n">login</span> <span class="o">=</span> <span class="n">publicUser</span><span class="o">.</span><span class="na">getLogin</span><span class="o">();</span>
 
@@ -1358,7 +1319,7 @@ It uses the same generated API interfaces as the blocking <code>WebClient</code>
 <table>
 <tr>
 <td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Create a RestClient. You can also inject one.</td>
+<td>Create or inject a RestClient.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
@@ -1366,7 +1327,7 @@ It uses the same generated API interfaces as the blocking <code>WebClient</code>
 </tr>
 <tr>
 <td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Get the UsersApi client. There are many more you can get.</td>
+<td>Select the generated UsersApi client.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="4"></i><b>4</b></td>
@@ -1375,14 +1336,17 @@ It uses the same generated API interfaces as the blocking <code>WebClient</code>
 </table>
 </div>
 </div>
-<div class="sect3">
-<h4 id="_pagination">Pagination</h4>
-<div class="paragraph">
+</div>
+<div class="sect2">
+<h3 id="pagination">Paginate REST results</h3>
+<div id="_pagination" class="paragraph">
 <p>Use <code>io.github.pulpogato.common.Paginate</code> with REST list endpoints that take a page number and return a <code>Link</code> header, such as <code>ReposApi.listBranches</code>.
 Pass the full <code>ResponseEntity</code> so <code>fromLinkHeader</code> can read the header and stream the items from the response body.</p>
 </div>
 <div class="paragraph">
-<p>This example uses the <code>restClient</code> configured above and fetches five branches per page. The <code>null</code> argument leaves the protected-branch filter unset.</p>
+<p>Start with the <code>restClient</code> from <a href="#rest-clients">Configure a REST client</a>.
+This example fetches five branches per page.
+The <code>null</code> argument leaves the protected-branch filter unset.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1395,7 +1359,8 @@ Pass the full <code>ResponseEntity</code> so <code>fromLinkHeader</code> can rea
 </div>
 </div>
 <div class="paragraph">
-<p>The stream fetches pages as it is consumed, starting at page 1. It stops when the <code>Link</code> header has no <code>rel="next"</code> entry or it reaches the 25-page limit.
+<p>The stream fetches pages as it is consumed, starting at page 1.
+It stops when the <code>Link</code> header has no <code>rel="next"</code> entry or it reaches the 25-page limit.
 If the limit is reached first, the result contains only the branches from those pages.
 For blocking <code>WebClient</code>, use the same helper with <code>io.github.pulpogato.rest.api.RestClients</code>.</p>
 </div>
@@ -1414,26 +1379,10 @@ It returns a <code>Flux&lt;ShortBranch&gt;</code> that fetches pages when subscr
 </div>
 </div>
 </div>
-<div class="sect3">
-<h4 id="_redirect_handling">Redirect handling</h4>
-<div class="paragraph">
-<p>The default REST clients follow redirects only within the same origin: the scheme, host, and effective port must match.
-Relative redirects for renamed repositories continue to work, and an omitted port matches the scheme&#8217;s default port.
-Cross-origin redirects, HTTPS-to-HTTP redirects, and destinations containing user information are returned as 3xx responses with their <code>Location</code> header intact.
-Inspect the destination and make a separate request with credentials appropriate for that origin when following one is necessary.
-This prevents authentication filters from forwarding credentials to a different origin.</p>
-</div>
-</div>
-</div>
 <div class="sect2">
-<h3 id="_webhook_example">Webhook Example</h3>
-<div class="paragraph">
-<p>Most webhook events (like <code>pull_request</code>, <code>check_run</code>) have multiple action variants.
-The generated interface provides a sealed supertype — e.g. <code>WebhookPullRequest</code> — so you implement
-a single <code>processPullRequest</code> method and use pattern matching to branch on the concrete subtype.
-Jackson deserializes the payload to the right subtype automatically based on the <code>action</code> field.
-The individual per-event methods (e.g. <code>processPullRequestEdited</code>) are <code>@Deprecated</code> and dispatched
-by the default implementation; you do not need to override them.</p>
+<h3 id="webhooks">Handle webhook deliveries</h3>
+<div id="_webhook_example" class="paragraph">
+<p>See <a href="#webhook-dispatch">How webhook dispatch works</a> for action variants and broker delivery behavior.</p>
 </div>
 <div class="paragraph">
 <p>Every webhook method takes a generated <code>WebhookHeaders</code> type instead of individual
@@ -1529,11 +1478,13 @@ The consumer decides how to acknowledge or retry the broker message based on tha
 </div>
 </div>
 <div class="sect2">
-<h3 id="_graphql_clients">GraphQL Clients</h3>
+<h3 id="graphql-clients">Execute GraphQL queries</h3>
 <div class="sect3">
-<h4 id="_webclient_reactive_2">WebClient Reactive</h4>
+<h4 id="_graphql_clients">WebClient Reactive</h4>
 <div class="paragraph">
-<p>This shows how to create a GraphQL client and get the authenticated user.
+<p><a id="_webclient_reactive_2"></a>Add the GraphQL and DGS dependencies from <a href="#installation">Install Pulpogato</a> before using these snippets.
+These snippets assume imports for the referenced generated models, DGS classes, and a configured <code>DgsJsonMapper mapper</code>.
+They query open pull requests for a repository.
 Ideally, you would inject the WebClient and export a Bean for GraphQLClients.
 If you&#8217;re supporting multiple GitHub Apps or sites, you would export a factory bean instead.</p>
 </div>
@@ -1716,40 +1667,9 @@ Unlike the <code>WebClient</code> variant, <code>DgsRestClientGraphQLClient</cod
 </div>
 </div>
 <div class="sect2">
-<h3 id="_github_files_example">GitHub Files Example</h3>
-<div class="paragraph">
-<p><code>pulpogato-github-files</code> provides typed models for common repository files:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Action metadata (<code>action.yml</code>) as <code>GithubAction</code></p>
-</li>
-<li>
-<p>Discussion forms (<code>.github/DISCUSSION_TEMPLATE/*.yml</code>) as <code>GithubDiscussion</code></p>
-</li>
-<li>
-<p>Funding configuration (<code>.github/FUNDING.yml</code>) as <code>GithubFunding</code></p>
-</li>
-<li>
-<p>Issue Template Chooser config (<code>.github/ISSUE_TEMPLATE/config.yml</code>) as <code>GithubIssueConfig</code></p>
-</li>
-<li>
-<p>Issue forms (<code>.github/ISSUE_TEMPLATE/*.yml</code>) as <code>GithubIssueForms</code></p>
-</li>
-<li>
-<p>Release Drafter config (<code>.github/release.yml</code>) as <code>GithubReleaseConfig</code></p>
-</li>
-<li>
-<p>Workflow files (<code>.github/workflows/*.yml</code>) as <code>GithubWorkflow</code></p>
-</li>
-<li>
-<p>Workflow template properties (<code>.github/workflow-templates/*.properties.json</code>) as <code>GithubWorkflowTemplateProperties</code></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>The module supports both Jackson 2 (<code>com.fasterxml.jackson</code>) and Jackson 3 (<code>tools.jackson</code>).</p>
+<h3 id="github-files">Parse GitHub repository files</h3>
+<div id="_github_files_example" class="paragraph">
+<p>See <a href="#file-models">Supported repository files</a> for the available model types.</p>
 </div>
 <div class="paragraph">
 <p>Dependency:</p>
@@ -1920,34 +1840,15 @@ Unlike the <code>WebClient</code> variant, <code>DgsRestClientGraphQLClient</cod
 <span class="kt">var</span> <span class="n">iconName</span> <span class="o">=</span> <span class="n">templateProperties</span><span class="o">.</span><span class="na">getIconName</span><span class="o">();</span></code></pre>
 </div>
 </div>
-<div class="paragraph">
-<p>Many fields in these schemas are unions (for example, <code>on</code> in workflows can be a string, list, or object).
-These are represented as typed wrapper objects with one populated field per variant.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">on</span> <span class="o">=</span> <span class="n">workflow</span><span class="o">.</span><span class="na">getOn</span><span class="o">();</span>
-<span class="k">if</span> <span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getEvent</span><span class="o">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
-    <span class="n">assertThat</span><span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getEvent</span><span class="o">()).</span><span class="na">isEqualTo</span><span class="o">(</span><span class="nc">Event</span><span class="o">.</span><span class="na">PUSH</span><span class="o">);</span>
-<span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getList</span><span class="o">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
-    <span class="n">assertThat</span><span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getList</span><span class="o">()).</span><span class="na">contains</span><span class="o">(</span><span class="nc">Event</span><span class="o">.</span><span class="na">PUSH</span><span class="o">);</span>
-<span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getGithubWorkflowOnVariant2</span><span class="o">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
-    <span class="n">assertThat</span><span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getGithubWorkflowOnVariant2</span><span class="o">()).</span><span class="na">isNotNull</span><span class="o">();</span>
-<span class="o">}</span></code></pre>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_github_app_jwt_authentication">GitHub App JWT Authentication</h2>
-<div class="sectionbody">
-<div class="paragraph">
+<div class="sect2">
+<h3 id="app-authentication">Authenticate as a GitHub App</h3>
+<div id="_github_app_jwt_authentication" class="paragraph">
 <p>Pulpogato provides <code>JwtFilter</code> to authenticate as a GitHub App using JSON Web Tokens (JWT).
 This is useful when you need to authenticate as the app itself rather than as an installation.</p>
 </div>
-<div class="sect2">
-<h3 id="_jwt_filter_setup">JWT Filter Setup</h3>
+<div class="sect3">
+<h4 id="_jwt_filter_setup">JWT Filter Setup</h4>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">jwtFactory</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JwtFactory</span><span class="o">(</span>
@@ -1979,30 +1880,11 @@ This is useful when you need to authenticate as the app itself rather than as an
 </table>
 </div>
 <div class="paragraph">
-<p>The filter:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Generates RS256-signed JWTs per GitHub&#8217;s requirements</p>
-</li>
-<li>
-<p>Sets <code>iat</code> (issued at) 60 seconds in the past to account for clock drift</p>
-</li>
-<li>
-<p>Sets <code>exp</code> (expiration) to 9 minutes in the future</p>
-</li>
-<li>
-<p>Caches tokens and refreshes them 30 seconds before expiry</p>
-</li>
-<li>
-<p>Supports both PKCS#1 (<code>BEGIN RSA PRIVATE KEY</code>) and PKCS#8 (<code>BEGIN PRIVATE KEY</code>) formats</p>
-</li>
-</ul>
+<p>See <a href="#jwt-reference">JWT behavior</a> for signing, token lifetime, and supported key formats.</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_jwt_interceptor_setup_restclient">JWT Interceptor Setup (RestClient)</h3>
+<div class="sect3">
+<h4 id="_jwt_interceptor_setup_restclient">JWT Interceptor Setup (RestClient)</h4>
 <div class="paragraph">
 <p><code>JwtClientHttpRequestInterceptor</code> is the <code>RestClient</code> equivalent of <code>JwtFilter</code>, offering the same behavior for blocking clients.</p>
 </div>
@@ -2039,21 +1921,18 @@ This is useful when you need to authenticate as the app itself rather than as an
 </div>
 </div>
 </div>
-</div>
-<div class="sect1">
-<h2 id="_http_caching">HTTP Caching</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Pulpogato provides <code>CachingExchangeFilterFunction</code> to cache HTTP responses based on standard HTTP caching headers (ETag, Last-Modified, Cache-Control).
-This can significantly reduce API calls and improve performance.</p>
-</div>
-<div class="paragraph">
-<p>Only complete <code>200 OK</code> responses are stored; requests with <code>Range</code> bypass cache lookup and storage.
-The default key mappers use a versioned representation namespace so entries from versions that cached non-200 responses are ignored after upgrading.
-When using custom key mappers, clear existing cache entries or change the mapper&#8217;s namespace when upgrading from such a version.</p>
-</div>
 <div class="sect2">
-<h3 id="_basic_caching_setup">Basic Caching Setup</h3>
+<h3 id="configure-cache">Configure HTTP caching</h3>
+<div id="_http_caching" class="paragraph">
+<p>Pulpogato provides <code>CachingExchangeFilterFunction</code> to cache HTTP responses based on standard HTTP caching headers (ETag, Last-Modified, Cache-Control).
+Start with an authenticated client from <a href="#rest-clients">Configure a REST client</a> and a Spring <code>Cache</code>.
+Register authentication filters or interceptors before caching so cache keys include the final Authorization header.
+Configure a size limit or expiry policy on the cache provider.
+See <a href="#cache-identity">Credential isolation and cache lifetime</a> before sharing a cache.
+See <a href="#cache-reference">Cache reference</a> for statuses, observations, and codec limits.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_caching_setup">Basic Caching Setup</h4>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">cachingFilter</span> <span class="o">=</span> <span class="nc">CachingExchangeFilterFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
@@ -2074,26 +1953,603 @@ When using custom key mappers, clear existing cache entries or change the mapper
 </tr>
 <tr>
 <td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>You can add multiple filters here. This filter configures caching.</td>
+<td>Add the caching filter to the client.</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cache_metrics_setup">Cache Metrics Setup</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">meterRegistry</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">SimpleMeterRegistry</span><span class="o">();</span>
+<span class="kt">var</span> <span class="n">observationRegistry</span> <span class="o">=</span> <span class="nc">ObservationRegistry</span><span class="o">.</span><span class="na">create</span><span class="o">();</span>
+<span class="n">observationRegistry</span><span class="o">.</span><span class="na">observationConfig</span><span class="o">().</span><span class="na">observationHandler</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultMeterObservationHandler</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">));</span>
+
+<span class="kt">var</span> <span class="n">cachingFilter</span> <span class="o">=</span> <span class="nc">CachingExchangeFilterFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">observationRegistry</span><span class="o">(</span><span class="n">observationRegistry</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The cache builders default to <code>ObservationRegistry.NOOP</code>.
+A meter-backed observation registry makes <code>pulpogato.cache.get</code> and <code>pulpogato.cache.put</code> available as timers, whose counts can be used to calculate hit and revalidation ratios.
+Spring Boot applications can instead inject the auto-configured <code>ObservationRegistry</code> to integrate with both metrics and tracing.
+Cache size, entry, and eviction metrics depend on the configured Spring <code>Cache</code> provider and should be registered through that provider&#8217;s Micrometer binder.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_advanced_caching_options">Advanced Caching Options</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">keyMapper</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">DefaultCacheKeyMapper</span><span class="o">();</span>
+<span class="kt">var</span> <span class="n">cachingFilter</span> <span class="o">=</span> <span class="nc">CachingExchangeFilterFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">cacheKeyMapper</span><span class="o">(</span><span class="n">request</span> <span class="o">-&gt;</span> <span class="s">"my-client:"</span> <span class="o">+</span> <span class="n">keyMapper</span><span class="o">.</span><span class="na">apply</span><span class="o">(</span><span class="n">request</span><span class="o">))</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">maxCacheableSize</span><span class="o">(</span><span class="mi">4</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">)</span> <i class="conum" data-value="2"></i><b>(2)</b>
+        <span class="o">.</span><span class="na">alwaysRevalidate</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span> <i class="conum" data-value="3"></i><b>(3)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">cachingClient</span> <span class="o">=</span> <span class="n">webClient</span><span class="o">.</span><span class="na">mutate</span><span class="o">().</span><span class="na">filter</span><span class="o">(</span><span class="n">cachingFilter</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Prefix the credential-aware default key with an application-specific cache namespace.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Maximum response size to cache (default: 2MB)</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>Always send conditional requests when GitHub&#8217;s freshness period is too long for your use case.</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_basic_caching_setup_restclient">Basic Caching Setup (RestClient)</h4>
+<div class="paragraph">
+<p><code>CachingClientHttpRequestInterceptor</code> is the <code>RestClient</code> equivalent of <code>CachingExchangeFilterFunction</code>, offering the same caching behavior for blocking clients.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">cachingInterceptor</span> <span class="o">=</span> <span class="nc">CachingClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">cachingClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">cachingInterceptor</span><span class="o">)</span> <i class="conum" data-value="2"></i><b>(2)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>This is a Spring Cache (ConcurrentMapCache, Caffeine, Redis, etc.)</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Add the interceptor to your RestClient</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_advanced_caching_options_restclient">Advanced Caching Options (RestClient)</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">keyMapper</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">DefaultHttpRequestCacheKeyMapper</span><span class="o">();</span>
+<span class="kt">var</span> <span class="n">cachingInterceptor</span> <span class="o">=</span> <span class="nc">CachingClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">cacheKeyMapper</span><span class="o">(</span><span class="n">request</span> <span class="o">-&gt;</span> <span class="s">"my-client:"</span> <span class="o">+</span> <span class="n">keyMapper</span><span class="o">.</span><span class="na">apply</span><span class="o">(</span><span class="n">request</span><span class="o">))</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">maxCacheableSize</span><span class="o">(</span><span class="mi">4</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">)</span> <i class="conum" data-value="2"></i><b>(2)</b>
+        <span class="o">.</span><span class="na">alwaysRevalidate</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span> <i class="conum" data-value="3"></i><b>(3)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">cachingClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">cachingInterceptor</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Prefix the credential-aware default key with an application-specific cache namespace.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Maximum response size to cache (default: 2MB)</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="3"></i><b>3</b></td>
+<td>Always send conditional requests when GitHub&#8217;s freshness period is too long for your use case.</td>
 </tr>
 </table>
 </div>
 <div class="paragraph">
-<p>The filter handles:</p>
+<p>For custom WebClient codecs, supply the same <code>ExchangeStrategies</code> to the client and caching filter.
+See <a href="#cache-codecs">Codec and response-size limits</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="rate-limit-metrics">Monitor GitHub rate limits</h3>
+<div id="_rate_limit_metrics" class="paragraph">
+<p>Pulpogato provides <code>MetricsExchangeFunction</code> to capture GitHub API rate limit information as Micrometer metrics.
+This helps monitor your API usage and avoid hitting rate limits.</p>
+</div>
+<div class="sect3">
+<h4 id="_basic_metrics_setup">Basic Metrics Setup</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsFilter</span> <span class="o">=</span> <span class="nc">MetricsExchangeFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="n">webClient</span><span class="o">.</span><span class="na">mutate</span><span class="o">().</span><span class="na">filter</span><span class="o">(</span><span class="n">metricsFilter</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>This is a Micrometer MeterRegistry (SimpleMeterRegistry, PrometheusMeterRegistry, etc.) It could be injected from Spring.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>See <a href="#rate-limit-reference">Rate limit metric names and tags</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_advanced_metrics_options">Advanced Metrics Options</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsFilter</span> <span class="o">=</span> <span class="nc">MetricsExchangeFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">prefix</span><span class="o">(</span><span class="s">"myapp.github.rateLimit"</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">defaultTags</span><span class="o">(</span><span class="nc">List</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="nc">Tag</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"env"</span><span class="o">,</span> <span class="s">"production"</span><span class="o">)))</span> <i class="conum" data-value="2"></i><b>(2)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="n">webClient</span><span class="o">.</span><span class="na">mutate</span><span class="o">().</span><span class="na">filter</span><span class="o">(</span><span class="n">metricsFilter</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Custom metric name prefix</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Additional tags to add to all metrics</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_basic_metrics_setup_restclient">Basic Metrics Setup (RestClient)</h4>
+<div class="paragraph">
+<p><code>MetricsClientHttpRequestInterceptor</code> is the <code>RestClient</code> equivalent of <code>MetricsExchangeFunction</code>, offering the same rate-limit metrics for blocking clients.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsInterceptor</span> <span class="o">=</span> <span class="nc">MetricsClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">metricsInterceptor</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>This is a Micrometer MeterRegistry (SimpleMeterRegistry, PrometheusMeterRegistry, etc.) It could be injected from Spring.</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_advanced_metrics_options_restclient">Advanced Metrics Options (RestClient)</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsInterceptor</span> <span class="o">=</span> <span class="nc">MetricsClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">prefix</span><span class="o">(</span><span class="s">"myapp.github.rateLimit"</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
+        <span class="o">.</span><span class="na">defaultTags</span><span class="o">(</span><span class="nc">List</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="nc">Tag</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"env"</span><span class="o">,</span> <span class="s">"production"</span><span class="o">)))</span> <i class="conum" data-value="2"></i><b>(2)</b>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
+
+<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
+        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">metricsInterceptor</span><span class="o">)</span>
+        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Custom metric name prefix</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Additional tags to add to all metrics</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="reference">Reference</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Look up supported artifacts, configuration, and observable behavior here.
+For working examples, see <a href="#how-to">How-to guides</a>.</p>
+</div>
+<div class="sect2">
+<h3 id="installation">Install Pulpogato</h3>
+<div id="_installation" class="paragraph">
+<p>For releases, you can use <a href="https://central.sonatype.com/">Maven Central</a>, <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#using-a-published-package">GitHub Packages</a>, or <a href="https://jitpack.io">JitPack</a>.</p>
+</div>
+<div class="paragraph">
+<p>The maven group id is <code>io.github.pulpogato</code>.
+Most maven artifact ids are <code>pulpogato-&lt;api-type&gt;-&lt;gh-version&gt;</code>.
+The <code>api-type</code> is one of <code>graphql</code> or <code>rest</code>.
+The <code>gh-version</code> is one of <code>ghec</code>,<code>fpt</code>, or <code>ghes-&lt;GHES-version&gt;</code>.
+To align versions across all Pulpogato modules, use the artifact <code>pulpogato-bom</code>.</p>
+</div>
+<div class="paragraph">
+<p>Look at <a href="https://github.com/pulpogato/pulpogato-demo">the demo project</a> for a working example.</p>
+</div>
+<div class="sect3">
+<h4 id="_maven_central">Maven Central</h4>
+<div class="paragraph">
+<p>This would be the URL for Maven Central.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>https://repo.maven.apache.org/maven2/</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_github_packages">GitHub Packages</h4>
+<div class="paragraph">
+<p>This would be the URL for GitHub Packages.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>https://maven.pkg.github.com/pulpogato/pulpogato</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_jitpack">Jitpack</h4>
+<div class="paragraph">
+<p>This would be the URL for Jitpack.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>https://jitpack.io/</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Jitpack uses a different groupId for the artifact, though.
+Instead of <code>io.github.pulpogato</code>, you would use <code>com.github.pulpogato.pulpogato</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_sonatype_snapshots">Sonatype Snapshots</h4>
+<div class="paragraph">
+<p>For snapshots, use this url.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code>https://central.sonatype.com/repository/maven-snapshots/</code></pre>
+</div>
+</div>
+<details>
+<summary class="title">Example in a Gradle kotlin build script</summary>
+<div class="content">
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="kotlin"><span class="c1">// These properties can also be set in gradle.properties</span>
+<span class="nf">ext</span> <span class="p">{</span>
+    <span class="k">set</span><span class="p">(</span><span class="s">"ghVersion"</span><span class="p">,</span> <span class="s">"fpt"</span><span class="p">)</span>
+    <span class="k">set</span><span class="p">(</span><span class="s">"pulpogatoVersion"</span><span class="p">,</span> <span class="s">"3.14.0"</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="nf">repositories</span> <span class="p">{</span>
+    <span class="nf">mavenCentral</span><span class="p">()</span>
+<span class="p">}</span>
+
+<span class="kd">val</span> <span class="py">ghVersion</span><span class="p">:</span> <span class="nc">String</span> <span class="k">by</span> <span class="n">project</span><span class="p">.</span><span class="n">ext</span>
+<span class="kd">val</span> <span class="py">pulpogatoVersion</span><span class="p">:</span> <span class="nc">String</span> <span class="k">by</span> <span class="n">project</span><span class="p">.</span><span class="n">ext</span>
+
+<span class="nf">dependencies</span> <span class="p">{</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="nf">platform</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-bom:${pulpogatoVersion}"</span><span class="p">))</span>
+    <span class="c1">// Use enforcedPlatform(...) instead of platform(...) for strict version enforcement.</span>
+
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-rest-${ghVersion}"</span><span class="p">)</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-graphql-${ghVersion}"</span><span class="p">)</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"io.github.pulpogato:pulpogato-github-files"</span><span class="p">)</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"org.springframework.boot:spring-boot-starter-webflux:4.2.0"</span><span class="p">)</span>
+    <span class="nf">implementation</span><span class="p">(</span><span class="s">"com.netflix.graphql.dgs:graphql-dgs-client:12.2.0"</span><span class="p">)</span>
+<span class="p">}</span></code></pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+<div class="sect3">
+<h4 id="_available_versions">Available versions</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">GitHub Version</th>
+<th class="tableblock halign-left valign-top">GraphQL</th>
+<th class="tableblock halign-left valign-top">REST</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en">FPT</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-fpt/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-fpt?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-fpt/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-fpt%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-fpt/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-fpt?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-fpt/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-fpt%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-cloud@latest">GHEC</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghec/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghec?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghec/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghec%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghec/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghec?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghec/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghec%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.23">GHES-3.23</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.23/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.23?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.23/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.23%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.23/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.23?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.23/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.23%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.22">GHES-3.22</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.22/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.22?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.22/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.22%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.22/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.22?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.22/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.22%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.21">GHES-3.21</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.21/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.21?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.21/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.21%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.21/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.21?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.21/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.21%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.20">GHES-3.20</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.20/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.20?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.20/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.20%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.20/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.20?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.20/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.20%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.19">GHES-3.19</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.19/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.19?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-graphql-ghes-3.19/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-graphql-ghes-3.19%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.19/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.19?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-rest-ghes-3.19/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-rest-ghes-3.19%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary class="title">EOL Versions</summary>
+<div class="content">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">GitHub Version</th>
+<th class="tableblock halign-left valign-top">GraphQL</th>
+<th class="tableblock halign-left valign-top">REST</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.18">GHES-3.18</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.18/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.18?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.18/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.18?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.17">GHES-3.17</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.17/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.17?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.17/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.17?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.16">GHES-3.16</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.16/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.16?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.16/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.16?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.15">GHES-3.15</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.15/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.15?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.15/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.15?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.14">GHES-3.14</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.14/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.14?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.14/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.14?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.13">GHES-3.13</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.13/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.13?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.13/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.13?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.12">GHES-3.12</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.12/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.12?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.12/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.12?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.11">GHES-3.11</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.11/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.11?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.11/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.11?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://docs.github.com/en/enterprise-server@3.10">GHES-3.10</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-graphql-ghes-3.10/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-graphql-ghes-3.10?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-rest-ghes-3.10/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-rest-ghes-3.10?style=for-the-badge&amp;label=R&amp;color=lightgrey" alt="Maven Central Version" height="30"></a></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+</div>
+<div class="sect3">
+<h4 id="_shared_modules">Shared modules</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 66.6666%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Module</th>
+<th class="tableblock halign-left valign-top">Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><strong>pulpogato-common</strong></p>
+</div>
+<div class="paragraph">
+<p>Shared types used by both REST and GraphQL modules, such as common models and utilities.</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-common/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-common?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-common/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-common%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><strong>pulpogato-bom</strong></p>
+</div>
+<div class="paragraph">
+<p>BOM to align versions across all Pulpogato modules.
+It is recommended to use this BOM in your build system to ensure all Pulpogato modules are on the same version.</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-bom/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-bom?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-bom/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-bom%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><div class="content"><div class="paragraph">
+<p><strong>pulpogato-github-files</strong></p>
+</div>
+<div class="paragraph">
+<p>Supports parsing Actions, Workflows, and Release configuration files.</p>
+</div></div></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><a class="image" href="https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-github-files/overview"><img src="https://img.shields.io/maven-central/v/io.github.pulpogato/pulpogato-github-files?strategy=highestVersion&amp;filter=!*-rc*&amp;style=for-the-badge&amp;label=R&amp;color=green" alt="Maven Central Version" height="30"></a></span> <span class="image"><a class="image" href="https://central.sonatype.com/repository/maven-snapshots/io/github/pulpogato/pulpogato-github-files/maven-metadata.xml"><img src="https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Fio%2Fgithub%2Fpulpogato%2Fpulpogato-github-files%2Fmaven-metadata.xml&amp;style=for-the-badge&amp;label=S" alt="Maven Snapshot" height="30"></a></span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="redirect-handling">REST redirect behavior</h3>
+<div id="_redirect_handling" class="paragraph">
+<p>The default REST clients follow redirects only within the same origin: the scheme, host, and effective port must match.
+Relative redirects for renamed repositories continue to work, and an omitted port matches the scheme&#8217;s default port.
+Cross-origin redirects, HTTPS-to-HTTP redirects, and destinations containing user information are returned as 3xx responses with their <code>Location</code> header intact.
+Inspect the destination and make a separate request with credentials appropriate for that origin when following one is necessary.
+This prevents authentication filters from forwarding credentials to a different origin.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="file-models">Supported repository files</h3>
+<div class="paragraph">
+<p><code>pulpogato-github-files</code> provides typed models for common repository files:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>ETag / If-None-Match</strong>: Stores the ETag and sends conditional requests</p>
+<p>Action metadata (<code>action.yml</code>) as <code>GithubAction</code></p>
 </li>
 <li>
-<p><strong>Last-Modified / If-Modified-Since</strong>: Stores the last modified date and sends conditional requests</p>
+<p>Discussion forms (<code>.github/DISCUSSION_TEMPLATE/*.yml</code>) as <code>GithubDiscussion</code></p>
 </li>
 <li>
-<p><strong>Cache-Control max-age</strong>: Returns cached responses directly while fresh</p>
+<p>Funding configuration (<code>.github/FUNDING.yml</code>) as <code>GithubFunding</code></p>
+</li>
+<li>
+<p>Issue Template Chooser config (<code>.github/ISSUE_TEMPLATE/config.yml</code>) as <code>GithubIssueConfig</code></p>
+</li>
+<li>
+<p>Issue forms (<code>.github/ISSUE_TEMPLATE/*.yml</code>) as <code>GithubIssueForms</code></p>
+</li>
+<li>
+<p>Release Drafter config (<code>.github/release.yml</code>) as <code>GithubReleaseConfig</code></p>
+</li>
+<li>
+<p>Workflow files (<code>.github/workflows/*.yml</code>) as <code>GithubWorkflow</code></p>
+</li>
+<li>
+<p>Workflow template properties (<code>.github/workflow-templates/*.properties.json</code>) as <code>GithubWorkflowTemplateProperties</code></p>
 </li>
 </ul>
 </div>
+<div class="paragraph">
+<p>The module supports both Jackson 2 (<code>com.fasterxml.jackson</code>) and Jackson 3 (<code>tools.jackson</code>).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="jwt-reference">JWT behavior</h3>
+<div class="paragraph">
+<p>The filter:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Generates RS256-signed JWTs per GitHub&#8217;s requirements</p>
+</li>
+<li>
+<p>Sets <code>iat</code> (issued at) 60 seconds in the past to account for clock drift</p>
+</li>
+<li>
+<p>Sets <code>exp</code> (expiration) to 9 minutes in the future</p>
+</li>
+<li>
+<p>Caches tokens and refreshes them 30 seconds before expiry</p>
+</li>
+<li>
+<p>Supports both PKCS#1 (<code>BEGIN RSA PRIVATE KEY</code>) and PKCS#8 (<code>BEGIN PRIVATE KEY</code>) formats</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="cache-reference">Cache reference</h3>
+<div class="sect3">
+<h4 id="_cacheable_responses_and_upgrades">Cacheable responses and upgrades</h4>
+<div class="paragraph">
+<p>Only complete <code>200 OK</code> responses are stored; requests with <code>Range</code> bypass cache lookup and storage.
+The default key mappers use a versioned representation namespace so entries from versions that cached non-200 responses are ignored after upgrading.
+When using custom key mappers, clear existing cache entries or change the mapper&#8217;s namespace when upgrading from such a version.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_response_statuses_and_observations">Response statuses and observations</h4>
 <div class="paragraph">
 <p>The response includes an <code>X-Pulpogato-Cache</code> header indicating the cache status:</p>
 </div>
@@ -2124,68 +2580,9 @@ Both observations have low-cardinality <code>cache.name</code>, <code>cache.clie
 They also have high-cardinality <code>uri</code> and <code>cache.key</code> values for tracing; the default cache key is a SHA-256 hash.
 Stores have a low-cardinality <code>cache.skip.reason</code> of <code>NONE</code>, <code>NO_CACHE_HEADERS</code>, <code>CONTENT_LENGTH</code>, <code>BODY_SIZE</code>, or <code>NO_STORE</code>.</p>
 </div>
-<div class="paragraph">
-<p>Register authentication filters and interceptors before the corresponding cache filter or interceptor so the cache lookup sees the final Authorization header.
-Authentication added later by an HTTP connector or request factory is invisible to the cache; move it into an upstream filter/interceptor or isolate caches by credential.
-Default cache keys include an HMAC-SHA-256 fingerprint of the Authorization header, keeping anonymous requests and different tokens isolated even when JWT subjects match.
-The default fingerprint secret is process-local; for reuse across processes, construct both default key mappers with the same cryptographically random, securely managed secret of at least 32 bytes.
-Token rotation produces a new cache key.
-Configure a size limit or expiry policy on the cache provider because HTTP freshness checks do not evict entries left behind by token rotation or process restarts.
-Custom cache key mappers must account for user identity and resource access, and may share entries only when the credentials are guaranteed to receive the same representation.</p>
 </div>
-</div>
-<div class="sect2">
-<h3 id="_cache_metrics_setup">Cache Metrics Setup</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">meterRegistry</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">SimpleMeterRegistry</span><span class="o">();</span>
-<span class="kt">var</span> <span class="n">observationRegistry</span> <span class="o">=</span> <span class="nc">ObservationRegistry</span><span class="o">.</span><span class="na">create</span><span class="o">();</span>
-<span class="n">observationRegistry</span><span class="o">.</span><span class="na">observationConfig</span><span class="o">().</span><span class="na">observationHandler</span><span class="o">(</span><span class="k">new</span> <span class="nc">DefaultMeterObservationHandler</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">));</span>
-
-<span class="kt">var</span> <span class="n">cachingFilter</span> <span class="o">=</span> <span class="nc">CachingExchangeFilterFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">observationRegistry</span><span class="o">(</span><span class="n">observationRegistry</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The cache builders default to <code>ObservationRegistry.NOOP</code>.
-A meter-backed observation registry makes <code>pulpogato.cache.get</code> and <code>pulpogato.cache.put</code> available as timers, whose counts can be used to calculate hit and revalidation ratios.
-Spring Boot applications can instead inject the auto-configured <code>ObservationRegistry</code> to integrate with both metrics and tracing.
-Cache size, entry, and eviction metrics depend on the configured Spring <code>Cache</code> provider and should be registered through that provider&#8217;s Micrometer binder.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_advanced_caching_options">Advanced Caching Options</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">keyMapper</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">DefaultCacheKeyMapper</span><span class="o">();</span>
-<span class="kt">var</span> <span class="n">cachingFilter</span> <span class="o">=</span> <span class="nc">CachingExchangeFilterFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">cacheKeyMapper</span><span class="o">(</span><span class="n">request</span> <span class="o">-&gt;</span> <span class="s">"my-client:"</span> <span class="o">+</span> <span class="n">keyMapper</span><span class="o">.</span><span class="na">apply</span><span class="o">(</span><span class="n">request</span><span class="o">))</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">maxCacheableSize</span><span class="o">(</span><span class="mi">4</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">)</span> <i class="conum" data-value="2"></i><b>(2)</b>
-        <span class="o">.</span><span class="na">alwaysRevalidate</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span> <i class="conum" data-value="3"></i><b>(3)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">cachingClient</span> <span class="o">=</span> <span class="n">webClient</span><span class="o">.</span><span class="na">mutate</span><span class="o">().</span><span class="na">filter</span><span class="o">(</span><span class="n">cachingFilter</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Prefix the credential-aware default key with an application-specific cache namespace.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Maximum response size to cache (default: 2MB)</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Always send conditional requests even if cache is fresh. This is helpful when GitHub&#8217;s cache directive is too long for your use case.</td>
-</tr>
-</table>
-</div>
+<div class="sect3">
+<h4 id="cache-codecs">Codec and response-size limits</h4>
 <div class="paragraph">
 <p>When configuring custom WebClient codecs, pass matching <code>ExchangeStrategies</code> to the WebClient and the caching filter&#8217;s <code>exchangeStrategies(&#8230;&#8203;)</code> builder option.
 The filter uses these strategies consistently for cacheable network responses, cache hits, and revalidated entries, while retaining network response cookies and request metadata.
@@ -2195,101 +2592,9 @@ This decoding limit is independent of <code>maxCacheableSize</code>, which only 
 Responses that bypass caching, such as <code>no-store</code> responses or those with a declared <code>Content-Length</code> above <code>maxCacheableSize</code>, keep the WebClient&#8217;s codecs and decoding limit.</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_basic_caching_setup_restclient">Basic Caching Setup (RestClient)</h3>
-<div class="paragraph">
-<p><code>CachingClientHttpRequestInterceptor</code> is the <code>RestClient</code> equivalent of <code>CachingExchangeFilterFunction</code>, offering the same caching behavior for blocking clients.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">cachingInterceptor</span> <span class="o">=</span> <span class="nc">CachingClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">cachingClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">cachingInterceptor</span><span class="o">)</span> <i class="conum" data-value="2"></i><b>(2)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>This is a Spring Cache (ConcurrentMapCache, Caffeine, Redis, etc.)</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Add the interceptor to your RestClient</td>
-</tr>
-</table>
-</div>
 </div>
 <div class="sect2">
-<h3 id="_advanced_caching_options_restclient">Advanced Caching Options (RestClient)</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">keyMapper</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">DefaultHttpRequestCacheKeyMapper</span><span class="o">();</span>
-<span class="kt">var</span> <span class="n">cachingInterceptor</span> <span class="o">=</span> <span class="nc">CachingClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">cache</span><span class="o">(</span><span class="n">cache</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">cacheKeyMapper</span><span class="o">(</span><span class="n">request</span> <span class="o">-&gt;</span> <span class="s">"my-client:"</span> <span class="o">+</span> <span class="n">keyMapper</span><span class="o">.</span><span class="na">apply</span><span class="o">(</span><span class="n">request</span><span class="o">))</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">maxCacheableSize</span><span class="o">(</span><span class="mi">4</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">)</span> <i class="conum" data-value="2"></i><b>(2)</b>
-        <span class="o">.</span><span class="na">alwaysRevalidate</span><span class="o">(</span><span class="kc">true</span><span class="o">)</span> <i class="conum" data-value="3"></i><b>(3)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">cachingClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">cachingInterceptor</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Prefix the credential-aware default key with an application-specific cache namespace.</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Maximum response size to cache (default: 2MB)</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="3"></i><b>3</b></td>
-<td>Always send conditional requests even if cache is fresh. This is helpful when GitHub&#8217;s cache directive is too long for your use case.</td>
-</tr>
-</table>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_rate_limit_metrics">Rate Limit Metrics</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Pulpogato provides <code>MetricsExchangeFunction</code> to capture GitHub API rate limit information as Micrometer metrics.
-This helps monitor your API usage and avoid hitting rate limits.</p>
-</div>
-<div class="sect2">
-<h3 id="_basic_metrics_setup">Basic Metrics Setup</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsFilter</span> <span class="o">=</span> <span class="nc">MetricsExchangeFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="n">webClient</span><span class="o">.</span><span class="na">mutate</span><span class="o">().</span><span class="na">filter</span><span class="o">(</span><span class="n">metricsFilter</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>This is a Micrometer MeterRegistry (SimpleMeterRegistry, PrometheusMeterRegistry, etc.) It could be injected from Spring.</td>
-</tr>
-</table>
-</div>
+<h3 id="rate-limit-reference">Rate limit metric names and tags</h3>
 <div class="paragraph">
 <p>The filter extracts these headers from GitHub responses and creates gauges:</p>
 </div>
@@ -2313,87 +2618,395 @@ This helps monitor your API usage and avoid hitting rate limits.</p>
 <p>All metrics are tagged with the <code>resource</code> (e.g., "core", "search", "graphql").</p>
 </div>
 </div>
-<div class="sect2">
-<h3 id="_advanced_metrics_options">Advanced Metrics Options</h3>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsFilter</span> <span class="o">=</span> <span class="nc">MetricsExchangeFunction</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">prefix</span><span class="o">(</span><span class="s">"myapp.github.rateLimit"</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">defaultTags</span><span class="o">(</span><span class="nc">List</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="nc">Tag</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"env"</span><span class="o">,</span> <span class="s">"production"</span><span class="o">)))</span> <i class="conum" data-value="2"></i><b>(2)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="n">webClient</span><span class="o">.</span><span class="na">mutate</span><span class="o">().</span><span class="na">filter</span><span class="o">(</span><span class="n">metricsFilter</span><span class="o">).</span><span class="na">build</span><span class="o">();</span></code></pre>
 </div>
 </div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Custom metric name prefix</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Additional tags to add to all metrics</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_basic_metrics_setup_restclient">Basic Metrics Setup (RestClient)</h3>
+<div class="sect1">
+<h2 id="explanation">Explanation</h2>
+<div class="sectionbody">
 <div class="paragraph">
-<p><code>MetricsClientHttpRequestInterceptor</code> is the <code>RestClient</code> equivalent of <code>MetricsExchangeFunction</code>, offering the same rate-limit metrics for blocking clients.</p>
+<p>These topics explain the choices behind the API and its runtime behavior.</p>
 </div>
-<div class="listingblock">
-<div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsInterceptor</span> <span class="o">=</span> <span class="nc">MetricsClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">metricsInterceptor</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<div class="sect2">
+<h3 id="client-choices">Choose an API and HTTP client</h3>
+<div class="paragraph">
+<p>Choose the GitHub API around the operation you need.
+REST clients expose endpoint-specific Java methods and HTTP response metadata, which is useful for pagination and conditional requests.
+GraphQL lets you select fields and traverse related objects in one query; Pulpogato supplies generated types and query builders for use with the DGS client.
+You can use both in one application.</p>
 </div>
+<div class="paragraph">
+<p>There are three REST client entry points:</p>
 </div>
-<div class="colist arabic">
-<table>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 28.5714%;">
+<col style="width: 28.5714%;">
+<col style="width: 42.8572%;">
+</colgroup>
+<thead>
 <tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>This is a Micrometer MeterRegistry (SimpleMeterRegistry, PrometheusMeterRegistry, etc.) It could be injected from Spring.</td>
+<th class="tableblock halign-left valign-top">Entry point</th>
+<th class="tableblock halign-left valign-top">Execution</th>
+<th class="tableblock halign-left valign-top">When to use it</th>
 </tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.pulpogato.rest.api.restclient.RestClients</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Blocking, Spring <code>RestClient</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Synchronous application code.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.pulpogato.rest.api.RestClients</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Blocking, Spring <code>WebClient</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Synchronous code using an existing WebClient configuration.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>io.github.pulpogato.rest.api.reactive.RestClients</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reactive, Spring <code>WebClient</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reactor pipelines that compose <code>Mono</code> and <code>Flux</code> values.</p></td>
+</tr>
+</tbody>
 </table>
+<div class="paragraph">
+<p>The blocking WebClient and RestClient variants use the same generated API interfaces.
+The reactive variant exposes reactive return types.
+Calling <code>block()</code> at the end of a reactive example makes it suitable for a command-line demonstration; compose the publisher in a reactive application.
+The <a href="#first-rest-call">REST tutorial</a> uses RestClient to keep the first exercise synchronous.
+The <a href="#graphql-clients">GraphQL recipes</a> demonstrate both reactive WebClient and blocking RestClient execution.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_advanced_metrics_options_restclient">Advanced Metrics Options (RestClient)</h3>
+<h3 id="generated-models">Schemas, variants, and generated models</h3>
+<div class="paragraph">
+<p>Pulpogato generates REST clients from GitHub&#8217;s OpenAPI descriptions and GraphQL types and query builders from GitHub&#8217;s GraphQL schemas.
+The artifact suffix selects the GitHub schema: <code>fpt</code> for public GitHub, <code>ghec</code> for Enterprise Cloud, or <code>ghes-&lt;version&gt;</code> for Enterprise Server.
+Choose the artifact that matches your server, then configure the HTTP client&#8217;s base URL for that server.
+The generated classes share package names across variants, so select one variant of each API type in an application.
+The BOM aligns Pulpogato release versions across modules; it does not choose your GitHub variant.</p>
+</div>
+<div class="paragraph">
+<p>Some schema fields can contain several different shapes.
+Generated unions preserve those alternatives instead of treating every value as an untyped map.
+For repository files, the wrappers have one populated field per variant:</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">metricsInterceptor</span> <span class="o">=</span> <span class="nc">MetricsClientHttpRequestInterceptor</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">registry</span><span class="o">(</span><span class="n">meterRegistry</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">prefix</span><span class="o">(</span><span class="s">"myapp.github.rateLimit"</span><span class="o">)</span> <i class="conum" data-value="1"></i><b>(1)</b>
-        <span class="o">.</span><span class="na">defaultTags</span><span class="o">(</span><span class="nc">List</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="nc">Tag</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"env"</span><span class="o">,</span> <span class="s">"production"</span><span class="o">)))</span> <i class="conum" data-value="2"></i><b>(2)</b>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span>
-
-<span class="kt">var</span> <span class="n">metricsClient</span> <span class="o">=</span> <span class="nc">RestClient</span><span class="o">.</span><span class="na">builder</span><span class="o">()</span>
-        <span class="o">.</span><span class="na">baseUrl</span><span class="o">(</span><span class="s">"https://api.github.com"</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">defaultHeader</span><span class="o">(</span><span class="nc">HttpHeaders</span><span class="o">.</span><span class="na">AUTHORIZATION</span><span class="o">,</span> <span class="s">"Bearer ...your token here..."</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">requestInterceptor</span><span class="o">(</span><span class="n">metricsInterceptor</span><span class="o">)</span>
-        <span class="o">.</span><span class="na">build</span><span class="o">();</span></code></pre>
+<pre class="rouge highlight"><code data-lang="java"><span class="kt">var</span> <span class="n">on</span> <span class="o">=</span> <span class="n">workflow</span><span class="o">.</span><span class="na">getOn</span><span class="o">();</span>
+<span class="k">if</span> <span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getEvent</span><span class="o">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+    <span class="n">assertThat</span><span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getEvent</span><span class="o">()).</span><span class="na">isEqualTo</span><span class="o">(</span><span class="nc">Event</span><span class="o">.</span><span class="na">PUSH</span><span class="o">);</span>
+<span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getList</span><span class="o">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+    <span class="n">assertThat</span><span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getList</span><span class="o">()).</span><span class="na">contains</span><span class="o">(</span><span class="nc">Event</span><span class="o">.</span><span class="na">PUSH</span><span class="o">);</span>
+<span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getGithubWorkflowOnVariant2</span><span class="o">()</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+    <span class="n">assertThat</span><span class="o">(</span><span class="n">on</span><span class="o">.</span><span class="na">getGithubWorkflowOnVariant2</span><span class="o">()).</span><span class="na">isNotNull</span><span class="o">();</span>
+<span class="o">}</span></code></pre>
 </div>
 </div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Custom metric name prefix</td>
-</tr>
-<tr>
-<td><i class="conum" data-value="2"></i><b>2</b></td>
-<td>Additional tags to add to all metrics</td>
-</tr>
-</table>
+</div>
+<div class="sect2">
+<h3 id="webhook-dispatch">How webhook dispatch works</h3>
+<div class="paragraph">
+<p>Most webhook events (like <code>pull_request</code>, <code>check_run</code>) have multiple action variants.
+The generated interface provides a sealed supertype, such as <code>WebhookPullRequest</code>, so you implement a single <code>processPullRequest</code> method and use pattern matching to branch on the concrete subtype.
+Jackson deserializes the payload to the right subtype automatically based on the <code>action</code> field.
+The individual per-event methods (e.g., <code>processPullRequestEdited</code>) are <code>@Deprecated</code> and dispatched by the default implementation; you do not need to override them.</p>
+</div>
+<div class="paragraph">
+<p>HTTP delivery binds generated <code>WebhookHeaders</code> through the matching argument resolver.
+Broker delivery uses <code>WebhookDispatcher</code> to deserialize the same event and invoke the same handler without an HTTP request.
+The event name and delivery headers therefore need to survive forwarding to the broker.
+Handlers return <code>ResponseEntity&lt;T&gt;</code> in either case; the broker consumer owns acknowledgment and retry decisions.
+See <a href="#webhooks">Handle webhook deliveries</a> for both entry points.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="cache-freshness">HTTP freshness and revalidation</h3>
+<div class="paragraph">
+<p>Caching separates the question of whether a representation is stored from whether it can be reused without contacting GitHub.
+A fresh response can be reused immediately, while a stale response can be checked with a conditional request.
+A <code>304 Not Modified</code> lets the client reuse the stored body.</p>
+</div>
+<div class="paragraph">
+<p>The filter handles:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>ETag / If-None-Match</strong>: Stores the ETag and sends conditional requests</p>
+</li>
+<li>
+<p><strong>Last-Modified / If-Modified-Since</strong>: Stores the last modified date and sends conditional requests</p>
+</li>
+<li>
+<p><strong>Cache-Control max-age</strong>: Returns cached responses directly while fresh</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The cache provider owns physical storage and eviction.
+HTTP freshness checks do not bound the number of entries in that storage.
+See <a href="#configure-cache">Configure HTTP caching</a> for setup and <a href="#cache-reference">Cache reference</a> for runtime signals.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="cache-identity">Credential isolation and cache lifetime</h3>
+<div class="paragraph">
+<p>Register authentication filters and interceptors before the corresponding cache filter or interceptor so the cache lookup sees the final Authorization header.
+Authentication added later by an HTTP connector or request factory is invisible to the cache; move it into an upstream filter/interceptor or isolate caches by credential.
+Default cache keys include an HMAC-SHA-256 fingerprint of the Authorization header, keeping anonymous requests and different tokens isolated even when JWT subjects match.
+The default fingerprint secret is process-local; for reuse across processes, construct both default key mappers with the same cryptographically random, securely managed secret of at least 32 bytes.
+Token rotation produces a new cache key.
+Configure a size limit or expiry policy on the cache provider because HTTP freshness checks do not evict entries left behind by token rotation or process restarts.
+Custom cache key mappers must account for user identity and resource access, and may share entries only when the credentials are guaranteed to receive the same representation.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="contributing">Contributing</h2>
+<div class="sectionbody">
+<div id="_development" class="paragraph">
+<p>For a first contribution, start with <a href="#_build_the_library">Build the library</a>.
+The remaining guides cover test recording, schema maintenance, and documentation.</p>
+</div>
+<div class="sect2">
+<h3 id="_build_the_library">Build the library</h3>
+<div class="paragraph">
+<p>Install JDK 21 first.</p>
+</div>
+<div class="paragraph">
+<p>The REST codegen plugin is a separate Gradle build.
+Run its checks before building the main project:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">./gradlew <span class="nt">--project-dir</span> gradle/pulpogato-rest-codegen check
+./gradlew build</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you have low memory or CPU, you can customize parallelism with <code>--max-workers</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_check_dependency_compatibility">Check dependency compatibility</h3>
+<div class="paragraph">
+<p><code>pulpogato-common</code> compiles production code and tests against the <code>common*Baseline</code> versions in <code>gradle/libs.versions.toml</code>.
+<code>check</code> runs the same compiled tests on the Spring Boot 4.0 floor, the Spring Boot 4.1 compatibility target, the latest Spring Boot platform, and the latest test-only versions together and one family at a time.
+The per-library tasks use the baseline Spring Boot version and test the <code>common*Latest</code> version of Micrometer, Jackson 2, Jackson 3, or Spring WebFlux.
+The WebFlux tasks align Spring Framework modules at the selected version and let that runtime resolve Reactor Core.
+Jackson 2 and 3 share Jackson Annotations, so the two versions can affect which annotations JAR is selected.
+GitHub Actions runs each dependency family&#8217;s compatibility tests in a separate matrix job.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="shell">./gradlew :pulpogato-common:check
+./gradlew :pulpogato-common:testWithSpringBoot4.1.2
+./gradlew :pulpogato-common:testWithMicrometer-1.18.0
+./gradlew :pulpogato-common:testWithJackson2-2.23.0
+./gradlew :pulpogato-common:testWithJackson3-3.3.0
+./gradlew :pulpogato-common:testWithWebFlux-7.1.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use <code>commonSpringBootVersions</code>, <code>commonMicrometerVersions</code>, <code>commonJackson2Versions</code>, <code>commonJackson3Versions</code>, or <code>commonWebFluxVersions</code> to add comma-separated versions with <code>-P</code>.
+Each additional version gets its own task and runs as part of <code>check</code>.
+For example, <code>-PcommonJackson3Versions=3.2.4</code> adds <code>testWithJackson3-3.2.4</code>.
+The versioned tasks support Gradle&#8217;s <code>--tests</code> filter.
+Renovate opens PRs for new stable <code>common*Latest</code> versions so CI tests them against the existing compile floor.
+Patches can automerge after required checks pass.
+Minor and major updates require a manual merge.
+Change <code>common*Baseline</code> versions deliberately when changing the supported compile floor.
+The published dependency versions for Jackson and Micrometer Observation follow the baseline so consumers can resolve that stack.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_build_performance">Build performance</h3>
+<div class="paragraph">
+<p>Laptop and PR builds are tuned for speed, so two pieces of optional work are off by default.</p>
+</div>
+<div class="paragraph">
+<p><code>-Pcodegen.format=true</code> runs Palantir Java Format over the generated sources.
+Formatting is cosmetic and only affects the readability of the published sources jar, so it is skipped by default and saves roughly 13-15 seconds per REST module.
+CI turns it on automatically when building snapshot, candidate, and final artifacts.</p>
+</div>
+<div class="paragraph">
+<p><code>-Pcoverage=true</code> enables JaCoCo.
+Coverage collection and its report are a CI/reporting concern, so they stay off the default critical path.</p>
+</div>
+<div class="paragraph">
+<p>Tests run in parallel across forked JVMs (<code>maxParallelForks</code>), which the data-driven generated tests benefit from the most.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_automatically_generated_tests">Automatically generated tests</h3>
+<div class="paragraph">
+<p>When the REST schema contains examples, they are automatically converted to tests in the generated test sources directory.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_record_an_integration_test">Record an integration test</h3>
+<div class="paragraph">
+<p>To contribute a test for the REST API or GraphQL API:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Write a test like the ones in <code>UserApiIntegrationTest</code>.</p>
+</li>
+<li>
+<p>Then set up the environment variable <code>GITHUB_TOKEN</code>.</p>
+</li>
+<li>
+<p><strong>If you&#8217;re running a test against a GitHub Enterprise</strong> instance, set up <code>GITHUB_HOST</code> and <code>GITHUB_PORT</code> as well.</p>
+</li>
+<li>
+<p>Run a command like <code>./gradlew :pulpogato-rest-fpt:test --tests AppsApiIntegrationTest</code>.</p>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">GITHUB_TOKEN</span><span class="o">=</span><span class="si">$(</span>gh auth token<span class="si">)</span> <span class="se">\</span>
+    ./gradlew :pulpogato-rest-fpt:test <span class="nt">--tests</span> AppsApiIntegrationTest</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Or if you&#8217;re using GHES:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash"><span class="nv">GITHUB_TOKEN</span><span class="o">=</span><span class="si">$(</span>gh auth token<span class="si">)</span> <span class="nv">GITHUB_HOST</span><span class="o">=</span>ghes.example.com <span class="nv">GITHUB_PORT</span><span class="o">=</span>8443 <span class="se">\</span>
+    ./gradlew :pulpogato-rest-ghes-3.17:test <span class="nt">--tests</span> AppsApiIntegrationTest</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>That generates a YAML file in <code>src/test/resources</code>.
+If it needs cleaning up for sensitive data, do so.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_add_a_webhook_fixture">Add a webhook fixture</h3>
+<div class="paragraph">
+<p>To contribute a Webhook test:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Capture the HTTP request from the webhook using any tool.
+If you&#8217;re looking at public data, something like RequestBin is useful.</p>
+</li>
+<li>
+<p>Clean up the data and place it in <code>pulpogato-rest-tests/src/main/resources/webhooks/</code> under the right directory based on the <code>x-github-event</code> header.</p>
+</li>
+<li>
+<p>Verify the tests work.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_extend_a_rest_schema">Extend a REST schema</h3>
+<div class="paragraph">
+<p>GitHub&#8217;s OpenAPI schema may sometimes be incomplete or missing properties that exist in the actual API responses.
+Pulpogato supports extending OpenAPI documents through <code>*.schema.json</code> files.</p>
+</div>
+<div class="paragraph">
+<p>Schema additions are loaded from two locations:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>pulpogato-common/src/main/resources/</code> - additions that apply to all REST modules</p>
+</li>
+<li>
+<p><code>pulpogato-rest-&lt;version&gt;/src/main/resources/</code> - additions specific to a single version</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The files follow the OpenAPI 3.1.0 format and are merged additively with optional deletion markers:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>components.schemas</code> entries can add new schemas or new properties to existing schemas.</p>
+</li>
+<li>
+<p><code>paths</code> entries can add missing endpoint details (for example additional response media types).</p>
+</li>
+<li>
+<p>Setting any override node to <code>null</code> deletes the corresponding node from the base schema.</p>
+</li>
+</ul>
+</div>
+<details>
+<summary class="title">Example: <code>user.suspendedAt.schema.json</code></summary>
+<div class="content">
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="json"><span class="p">{</span><span class="w">
+  </span><span class="nl">"openapi"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3.1.0"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"info"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Additions Schema"</span><span class="p">,</span><span class="w">
+    </span><span class="nl">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"components"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+    </span><span class="nl">"schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"public-user"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+        </span><span class="nl">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+          </span><span class="nl">"suspended_at"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">
+            </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="s2">"null"</span><span class="p">],</span><span class="w">
+            </span><span class="nl">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"date-time"</span><span class="p">,</span><span class="w">
+            </span><span class="nl">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://github.com/github/rest-api-description/issues/5667"</span><span class="w">
+          </span><span class="p">}</span><span class="w">
+        </span><span class="p">}</span><span class="w">
+      </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">},</span><span class="w">
+  </span><span class="nl">"paths"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span><span class="w">
+</span><span class="p">}</span></code></pre>
+</div>
+</div>
+</div>
+</details>
+<div class="paragraph">
+<p>This adds the <code>suspended_at</code> property to the <code>public-user</code> schema.
+The property will be available as <code>suspendedAt</code> in the generated Java code.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_build_and_edit_the_documentation">Build and edit the documentation</h3>
+<div class="paragraph">
+<p>To run asciidoctor locally, run this command.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="bash">./gradlew :pulpogato-docs:asciidoctor</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This task uses the Gradle Asciidoctor plugin and writes output to <code>pulpogato-docs/build/docs/asciidoc/html/index.html</code>.</p>
+</div>
+<div class="paragraph">
+<p>Documentation follows <a href="https://diataxis.fr/">Diátaxis</a>.
+Put guided learning in <code>tutorials.adoc</code>, task instructions in <code>how-to.adoc</code>, factual contracts in <code>reference.adoc</code>, and conceptual discussion in <code>explanation.adoc</code>.
+Keep contributor workflows in <code>contributing.adoc</code> and link to them from this entry point.
+Use cross-references between areas rather than repeating detailed explanations in recipes.
+Preserve tagged includes from Java test sources when moving examples.
+Write one sentence per line.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_update_pinned_schemas">Update pinned schemas</h3>
+<div class="paragraph">
+<p>REST schemas are pinned by <code>gh.api.commit</code> and GraphQL schemas by <code>gh.graphql.commit</code> in <code>gradle.properties</code>.
+Renovate opens separate PRs for changes to the pinned REST, GraphQL, SchemaStore, and GitHub Actions typing schema revisions from 9 to 10 a.m. Pacific on Fridays.
+Scheduled updates to existing schema PRs use the same window.
+The <code>Update Schema Version</code> workflow is available for manual runs from GitHub Actions.
+Both update paths store full commit digests so manual runs preserve pins already updated by Renovate.
+For a local update, run <code>./gradlew updateGraphqlSchemaVersion</code>, review the property change, and run <code>./gradlew check --max-workers=3</code> before committing it.
+Normal builds download GraphQL schemas from that immutable GitHub Docs revision.</p>
 </div>
 </div>
 </div>
