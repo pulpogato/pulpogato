@@ -1,0 +1,180 @@
+[[contributing]]
+== Contributing
+
+[[_development]]
+For a first contribution, start with <<_build_the_library,Build the library>>.
+The remaining guides cover test recording, schema maintenance, and documentation.
+
+=== Build the library
+
+Install JDK 21 first.
+
+The REST codegen plugin is a separate Gradle build.
+Run its checks before building the main project:
+
+[source,shell]
+----
+./gradlew --project-dir gradle/pulpogato-rest-codegen check
+./gradlew build
+----
+
+If you have low memory or CPU, you can customize parallelism with `--max-workers`.
+
+=== Check dependency compatibility
+
+`pulpogato-common` compiles production code and tests against the `common*Baseline` versions in `gradle/libs.versions.toml`.
+`check` runs the same compiled tests on the Spring Boot 4.0 floor, the Spring Boot 4.1 compatibility target, the latest Spring Boot platform, and the latest test-only versions together and one family at a time.
+The per-library tasks use the baseline Spring Boot version and test the `common*Latest` version of Micrometer, Jackson 2, Jackson 3, or Spring WebFlux.
+The WebFlux tasks align Spring Framework modules at the selected version and let that runtime resolve Reactor Core.
+Jackson 2 and 3 share Jackson Annotations, so the two versions can affect which annotations JAR is selected.
+GitHub Actions runs each dependency family's compatibility tests in a separate matrix job.
+
+[source,shell]
+----
+./gradlew :pulpogato-common:check
+./gradlew :pulpogato-common:testWithSpringBoot4.1.2
+./gradlew :pulpogato-common:testWithMicrometer-1.18.0
+./gradlew :pulpogato-common:testWithJackson2-2.23.0
+./gradlew :pulpogato-common:testWithJackson3-3.3.0
+./gradlew :pulpogato-common:testWithWebFlux-7.1.0
+----
+
+Use `commonSpringBootVersions`, `commonMicrometerVersions`, `commonJackson2Versions`, `commonJackson3Versions`, or `commonWebFluxVersions` to add comma-separated versions with `-P`.
+Each additional version gets its own task and runs as part of `check`.
+For example, `-PcommonJackson3Versions=3.2.4` adds `testWithJackson3-3.2.4`.
+The versioned tasks support Gradle's `--tests` filter.
+Renovate opens PRs for new stable `common*Latest` versions so CI tests them against the existing compile floor.
+Patches can automerge after required checks pass.
+Minor and major updates require a manual merge.
+Change `common*Baseline` versions deliberately when changing the supported compile floor.
+The published dependency versions for Jackson and Micrometer Observation follow the baseline so consumers can resolve that stack.
+
+=== Build performance
+
+Laptop and PR builds are tuned for speed, so two pieces of optional work are off by default.
+
+`-Pcodegen.format=true` runs Palantir Java Format over the generated sources.
+Formatting is cosmetic and only affects the readability of the published sources jar, so it is skipped by default and saves roughly 13-15 seconds per REST module.
+CI turns it on automatically when building snapshot, candidate, and final artifacts.
+
+`-Pcoverage=true` enables JaCoCo.
+Coverage collection and its report are a CI/reporting concern, so they stay off the default critical path.
+
+Tests run in parallel across forked JVMs (`maxParallelForks`), which the data-driven generated tests benefit from the most.
+
+=== Automatically generated tests
+
+When the REST schema contains examples, they are automatically converted to tests in the generated test sources directory.
+
+=== Record an integration test
+
+To contribute a test for the REST API or GraphQL API:
+
+1. Write a test like the ones in `UserApiIntegrationTest`.
+2. Then set up the environment variable `GITHUB_TOKEN`.
+3. **If you're running a test against a GitHub Enterprise** instance, set up `GITHUB_HOST` and `GITHUB_PORT` as well.
+4. Run a command like `./gradlew :pulpogato-rest-fpt:test --tests AppsApiIntegrationTest`.
++
+[source, bash]
+----
+GITHUB_TOKEN=$(gh auth token) \
+    ./gradlew :pulpogato-rest-fpt:test --tests AppsApiIntegrationTest
+----
+Or if you're using GHES:
++
+[source, bash]
+----
+GITHUB_TOKEN=$(gh auth token) GITHUB_HOST=ghes.example.com GITHUB_PORT=8443 \
+    ./gradlew :pulpogato-rest-ghes-3.17:test --tests AppsApiIntegrationTest
+----
+5. That generates a YAML file in `src/test/resources`.
+If it needs cleaning up for sensitive data, do so.
+
+=== Add a webhook fixture
+
+To contribute a Webhook test:
+
+1. Capture the HTTP request from the webhook using any tool.
+If you're looking at public data, something like RequestBin is useful.
+2. Clean up the data and place it in `pulpogato-rest-tests/src/main/resources/webhooks/` under the right directory based on the `x-github-event` header.
+3. Verify the tests work.
+
+=== Extend a REST schema
+
+GitHub's OpenAPI schema may sometimes be incomplete or missing properties that exist in the actual API responses.
+Pulpogato supports extending OpenAPI documents through `*.schema.json` files.
+
+Schema additions are loaded from two locations:
+
+1. `pulpogato-common/src/main/resources/` - additions that apply to all REST modules
+2. `pulpogato-rest-<version>/src/main/resources/` - additions specific to a single version
+
+The files follow the OpenAPI 3.1.0 format and are merged additively with optional deletion markers:
+
+* `components.schemas` entries can add new schemas or new properties to existing schemas.
+* `paths` entries can add missing endpoint details (for example additional response media types).
+* Setting any override node to `null` deletes the corresponding node from the base schema.
+
+.Example: `user.suspendedAt.schema.json`
+[%collapsible]
+====
+[source,json]
+----
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Additions Schema",
+    "version": "1.0.0"
+  },
+  "components": {
+    "schemas": {
+      "public-user": {
+        "properties": {
+          "suspended_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "https://github.com/github/rest-api-description/issues/5667"
+          }
+        }
+      }
+    }
+  },
+  "paths": {}
+}
+----
+====
+
+This adds the `suspended_at` property to the `public-user` schema.
+The property will be available as `suspendedAt` in the generated Java code.
+
+=== Build and edit the documentation
+
+To run asciidoctor locally, run this command.
+
+[source, bash]
+----
+./gradlew :pulpogato-docs:asciidoctor
+----
+
+This task uses the Gradle Asciidoctor plugin and writes output to `pulpogato-docs/build/docs/asciidoc/html/index.html`.
+
+Documentation follows https://diataxis.fr/[Diátaxis].
+Put guided learning in `tutorials.adoc`, task instructions in `how-to.adoc`, factual contracts in `reference.adoc`, and conceptual discussion in `explanation.adoc`.
+Keep contributor workflows in `contributing.adoc` and link to them from this entry point.
+Use cross-references between areas rather than repeating detailed explanations in recipes.
+Preserve tagged includes from Java test sources when moving examples.
+Write one sentence per line.
+
+=== Update pinned schemas
+
+// tag::schema-maintenance[]
+REST schemas are pinned by `gh.api.commit` and GraphQL schemas by `gh.graphql.commit` in `gradle.properties`.
+Renovate opens separate PRs for changes to the pinned REST, GraphQL, SchemaStore, and GitHub Actions typing schema revisions from 9 to 10 a.m. Pacific on Fridays.
+Scheduled updates to existing schema PRs use the same window.
+The `Update Schema Version` workflow is available for manual runs from GitHub Actions.
+Both update paths store full commit digests so manual runs preserve pins already updated by Renovate.
+For a local update, run `./gradlew updateGraphqlSchemaVersion`, review the property change, and run `./gradlew check --max-workers=3` before committing it.
+Normal builds download GraphQL schemas from that immutable GitHub Docs revision.
+// end::schema-maintenance[]
+
+

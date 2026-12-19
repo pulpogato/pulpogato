@@ -1,0 +1,88 @@
+[[explanation]]
+== Explanation
+
+These topics explain the choices behind the API and its runtime behavior.
+
+[[client-choices]]
+=== Choose an API and HTTP client
+
+Choose the GitHub API around the operation you need.
+REST clients expose endpoint-specific Java methods and HTTP response metadata, which is useful for pagination and conditional requests.
+GraphQL lets you select fields and traverse related objects in one query; Pulpogato supplies generated types and query builders for use with the DGS client.
+You can use both in one application.
+
+There are three REST client entry points:
+
+[cols="2,2,3",options="header"]
+|===
+|Entry point |Execution |When to use it
+|`io.github.pulpogato.rest.api.restclient.RestClients` |Blocking, Spring `RestClient` |Synchronous application code.
+|`io.github.pulpogato.rest.api.RestClients` |Blocking, Spring `WebClient` |Synchronous code using an existing WebClient configuration.
+|`io.github.pulpogato.rest.api.reactive.RestClients` |Reactive, Spring `WebClient` |Reactor pipelines that compose `Mono` and `Flux` values.
+|===
+
+The blocking WebClient and RestClient variants use the same generated API interfaces.
+The reactive variant exposes reactive return types.
+Calling `block()` at the end of a reactive example makes it suitable for a command-line demonstration; compose the publisher in a reactive application.
+The <<first-rest-call,REST tutorial>> uses RestClient to keep the first exercise synchronous.
+The <<graphql-clients,GraphQL recipes>> demonstrate both reactive WebClient and blocking RestClient execution.
+
+[[generated-models]]
+=== Schemas, variants, and generated models
+
+Pulpogato generates REST clients from GitHub's OpenAPI descriptions and GraphQL types and query builders from GitHub's GraphQL schemas.
+The artifact suffix selects the GitHub schema: `fpt` for public GitHub, `ghec` for Enterprise Cloud, or `ghes-<version>` for Enterprise Server.
+Choose the artifact that matches your server, then configure the HTTP client's base URL for that server.
+The generated classes share package names across variants, so select one variant of each API type in an application.
+The BOM aligns Pulpogato release versions across modules; it does not choose your GitHub variant.
+
+Some schema fields can contain several different shapes.
+Generated unions preserve those alternatives instead of treating every value as an untyped map.
+For repository files, the wrappers have one populated field per variant:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-on-union]
+----
+
+[[webhook-dispatch]]
+=== How webhook dispatch works
+
+Most webhook events (like `pull_request`, `check_run`) have multiple action variants.
+The generated interface provides a sealed supertype, such as `WebhookPullRequest`, so you implement a single `processPullRequest` method and use pattern matching to branch on the concrete subtype.
+Jackson deserializes the payload to the right subtype automatically based on the `action` field.
+The individual per-event methods (e.g., `processPullRequestEdited`) are `@Deprecated` and dispatched by the default implementation; you do not need to override them.
+
+HTTP delivery binds generated `WebhookHeaders` through the matching argument resolver.
+Broker delivery uses `WebhookDispatcher` to deserialize the same event and invoke the same handler without an HTTP request.
+The event name and delivery headers therefore need to survive forwarding to the broker.
+Handlers return `ResponseEntity<T>` in either case; the broker consumer owns acknowledgment and retry decisions.
+See <<webhooks,Handle webhook deliveries>> for both entry points.
+
+[[cache-freshness]]
+=== HTTP freshness and revalidation
+
+Caching separates the question of whether a representation is stored from whether it can be reused without contacting GitHub.
+A fresh response can be reused immediately, while a stale response can be checked with a conditional request.
+A `304 Not Modified` lets the client reuse the stored body.
+
+The filter handles:
+
+* **ETag / If-None-Match**: Stores the ETag and sends conditional requests
+* **Last-Modified / If-Modified-Since**: Stores the last modified date and sends conditional requests
+* **Cache-Control max-age**: Returns cached responses directly while fresh
+
+The cache provider owns physical storage and eviction.
+HTTP freshness checks do not bound the number of entries in that storage.
+See <<configure-cache,Configure HTTP caching>> for setup and <<cache-reference,Cache reference>> for runtime signals.
+
+[[cache-identity]]
+=== Credential isolation and cache lifetime
+
+Register authentication filters and interceptors before the corresponding cache filter or interceptor so the cache lookup sees the final Authorization header.
+Authentication added later by an HTTP connector or request factory is invisible to the cache; move it into an upstream filter/interceptor or isolate caches by credential.
+Default cache keys include an HMAC-SHA-256 fingerprint of the Authorization header, keeping anonymous requests and different tokens isolated even when JWT subjects match.
+The default fingerprint secret is process-local; for reuse across processes, construct both default key mappers with the same cryptographically random, securely managed secret of at least 32 bytes.
+Token rotation produces a new cache key.
+Configure a size limit or expiry policy on the cache provider because HTTP freshness checks do not evict entries left behind by token rotation or process restarts.
+Custom cache key mappers must account for user identity and resource access, and may share entries only when the credentials are guaranteed to receive the same representation.

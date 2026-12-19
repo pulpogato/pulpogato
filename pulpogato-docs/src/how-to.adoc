@@ -1,0 +1,497 @@
+[[how-to]]
+== How-to guides
+
+[[_usage]]
+Use these recipes when you already have an application and a specific task.
+For an introduction, follow <<first-rest-call,your first REST call>>.
+
+[[rest-clients]]
+=== Configure a REST client
+
+[[_rest_api_clients]]
+These recipes assume the dependencies and token setup from <<first-rest-call,your first REST call>>.
+Use a token that returns the public-user representation for these examples.
+For handling both public and private representations, use the switch in the tutorial.
+The WebClient variants also need `spring-boot-starter-webflux`; see <<installation,Install Pulpogato>>.
+
+==== WebClient
+
+This shows how to create a REST client and get the authenticated user.
+Ideally, you would inject the WebClient and export a Bean for RestClients.
+If you're supporting multiple GitHub Apps or sites, you would export a factory bean instead.
+
+[source,java]
+----
+
+import io.github.pulpogato.rest.api.RestClients;
+import io.github.pulpogato.rest.api.UsersApi;
+import io.github.pulpogato.rest.schemas.PublicUser;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.reactive.function.client.WebClient;
+
+public class RestExample {
+    public static void main(String[] args) {
+        WebClient webClient = WebClient.builder()
+                .baseUrl("https://api.github.com")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer ...your token here...")
+                .build(); //<1>
+
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/UsersApiIntegrationTest.java[tags=getAuthenticatedPublic]
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/UsersApiIntegrationTest.java[tags=getBody]
+        var publicUser = (PublicUser) body;
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/UsersApiIntegrationTest.java[tags=getLogin]
+
+    }
+}
+----
+<1> Create or inject a WebClient.
+<2> Create RestClients instance.
+<3> Select the generated UsersApi client.
+<4> Call the `getAuthenticated` method.
+
+==== WebClient Reactive
+
+This shows how to create a REST client that returns a https://projectreactor.io/docs/core/release/api/reactor/core/publisher/Mono.html[Mono] reactive type.
+
+[source,java]
+----
+
+import io.github.pulpogato.rest.api.reactive.RestClients;
+import io.github.pulpogato.rest.api.reactive.UsersApi;
+import io.github.pulpogato.rest.schemas.PublicUser;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.reactive.function.client.WebClient;
+
+public class ReactiveRestExample {
+    public static void main(String[] args) {
+        WebClient webClient = WebClient.builder()
+                .baseUrl("https://api.github.com")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer ...your token here...")
+                .build(); //<1>
+
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/reactive/UsersApiIntegrationTest.java[tags=getAuthenticatedPublic]
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/reactive/UsersApiIntegrationTest.java[tags=getBody]
+        var publicUser = (PublicUser) body;
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/reactive/UsersApiIntegrationTest.java[tags=getLogin]
+
+    }
+}
+----
+<1> Create or inject a WebClient.
+<2> Create RestClients instance.
+<3> Select the generated reactive UsersApi client.
+<4> Call the `getAuthenticated` method, which returns a Mono.
+<5> Call block() to subscribe to the Mono and block until the call response is received.
+
+==== RestClient
+
+This shows how to create a REST client backed by Spring's synchronous
+https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-restclient[RestClient]
+instead of `WebClient`.
+It uses the same generated API interfaces as the blocking `WebClient` example above.
+
+[source,java]
+----
+
+import io.github.pulpogato.rest.api.UsersApi;
+import io.github.pulpogato.rest.api.restclient.RestClients;
+import io.github.pulpogato.rest.schemas.PublicUser;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.client.RestClient;
+
+public class RestClientExample {
+    public static void main(String[] args) {
+        RestClient restClient = RestClient.builder()
+                .baseUrl("https://api.github.com")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer ...your token here...")
+                .build(); //<1>
+
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/restclient/UsersApiIntegrationTest.java[tags=getAuthenticatedPublic]
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/restclient/UsersApiIntegrationTest.java[tags=getBody]
+        var publicUser = (PublicUser) body;
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/restclient/UsersApiIntegrationTest.java[tags=getLogin]
+
+    }
+}
+----
+<1> Create or inject a RestClient.
+<2> Create RestClients instance.
+<3> Select the generated UsersApi client.
+<4> Call the `getAuthenticated` method.
+
+[[pagination]]
+=== Paginate REST results
+
+[[_pagination]]
+Use `io.github.pulpogato.common.Paginate` with REST list endpoints that take a page number and return a `Link` header, such as `ReposApi.listBranches`.
+Pass the full `ResponseEntity` so `fromLinkHeader` can read the header and stream the items from the response body.
+
+Start with the `restClient` from <<rest-clients,Configure a REST client>>.
+This example fetches five branches per page.
+The `null` argument leaves the protected-branch filter unset.
+
+[source,java,indent=0]
+----
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/restclient/ReposApiIntegrationTest.java[tags=paginate-branches]
+----
+
+The stream fetches pages as it is consumed, starting at page 1.
+It stops when the `Link` header has no `rel="next"` entry or it reaches the 25-page limit.
+If the limit is reached first, the result contains only the branches from those pages.
+For blocking `WebClient`, use the same helper with `io.github.pulpogato.rest.api.RestClients`.
+
+With reactive clients, import `io.github.pulpogato.rest.api.reactive.RestClients` and use `fromLinkHeaderReactive`.
+It returns a `Flux<ShortBranch>` that fetches pages when subscribed to.
+
+[source,java,indent=0]
+----
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/reactive/ReposApiIntegrationTest.java[tags=paginate-branches-reactive]
+----
+
+[[webhooks]]
+=== Handle webhook deliveries
+
+[[_webhook_example]]
+
+See <<webhook-dispatch,How webhook dispatch works>> for action variants and broker delivery behavior.
+
+Every webhook method takes a generated `WebhookHeaders` type instead of individual
+`@RequestHeader` parameters, one per module/schema variant.
+Binding it requires registering the matching `WebhookHeadersArgumentResolver` as a
+`HandlerMethodArgumentResolver`:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/webhooks/PullRequestWebhooksIntegrationTest.java[tags=pre-pull-request-webhook-resolver]
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/webhooks/PullRequestWebhooksIntegrationTest.java[tags=pull-request-webhook-resolver]
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/webhooks/PullRequestWebhooksIntegrationTest.java[tags=end-pull-request-webhook-resolver]
+----
+
+[source,java,indent=0]
+----
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/webhooks/PullRequestWebhooksIntegrationTest.java[tags=pull-request-webhook-controller]
+----
+
+For single-event webhooks such as `ping`, the interface has exactly one method with no dispatch layer:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/webhooks/PingWebhooksIntegrationTest.java[tags=ping-webhook-controller]
+----
+
+To process webhook deliveries from Kafka, SNS, or another source, create a `WebhookDispatcher` from the webhook handler beans.
+Every generated `*Webhooks` interface extends `WebhookHandler`, so Spring can inject the handlers as a list.
+The same handler bean can also serve HTTP deliveries.
+Pass the GitHub event name, JSON payload, and a `WebhookHeaders` instance to `dispatch`.
+The event name is the value GitHub sends in `X-GitHub-Event`; retain it and any delivery headers when forwarding a webhook to a broker.
+The dispatcher deserializes the payload and invokes the matching handler without an HTTP request.
+An unknown event, a missing handler, or multiple beans for one webhook category raises an exception for the consumer to handle.
+
+[source,java]
+----
+@Bean
+WebhookDispatcher webhookDispatcher(ObjectMapper objectMapper, List<WebhookHandler> handlers) {
+    return new WebhookDispatcher(objectMapper, handlers);
+}
+----
+
+[source,java]
+----
+var headers = WebhookHeaders.builder().githubEvent(eventName).build();
+var response = dispatcher.dispatch(eventName, payloadJson, headers);
+----
+
+The handler interfaces currently return `ResponseEntity<T>` even when invoked from a broker.
+The consumer decides how to acknowledge or retry the broker message based on that result and any exception.
+
+[[graphql-clients]]
+=== Execute GraphQL queries
+
+[[_graphql_clients]]
+==== WebClient Reactive
+
+[[_webclient_reactive_2]]Add the GraphQL and DGS dependencies from <<installation,Install Pulpogato>> before using these snippets.
+These snippets assume imports for the referenced generated models, DGS classes, and a configured `DgsJsonMapper mapper`.
+They query open pull requests for a repository.
+Ideally, you would inject the WebClient and export a Bean for GraphQLClients.
+If you're supporting multiple GitHub Apps or sites, you would export a factory bean instead.
+
+This example uses a String for the query.
+
+[source,java]
+----
+public class GraphQlExample {
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/FindOpenPullRequestsTest.java[tags=query]
+
+    public static void main(String[] args) {
+        // create a WebClient
+        WebClient graphqlWebClient = WebClient.builder()
+                .baseUrl("https://api.github.com/graphql")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer ...your token here...")
+                .build();
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/FindOpenPullRequestsTest.java[tags=execute]
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/FindOpenPullRequestsTest.java[tags=extract]
+
+    }
+}
+----
+<1> Set variables for the query
+
+This is the same query using a Typed Query Builder
+
+[source,java]
+----
+public class TypedGraphQlExample {
+
+    public static void main(String[] args) {
+        // create a WebClient
+        WebClient graphqlWebClient = WebClient.builder()
+                .baseUrl("https://api.github.com/graphql")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer ...your token here...")
+                .build();
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/FindOpenPullRequestsTest.java[tags=execute-typed-query]
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/FindOpenPullRequestsTest.java[tags=extract]
+
+    }
+}
+----
+
+==== RestClient
+
+This shows the same query using a `RestClient`-backed GraphQL client instead of `WebClient`.
+Unlike the `WebClient` variant, `DgsRestClientGraphQLClient` blocks and returns the response directly, so there's no `.block()` call.
+
+[source,java]
+----
+public class RestClientGraphQlExample {
+
+    public static void main(String[] args) {
+        // create a RestClient
+        RestClient restClient = RestClient.builder()
+                .baseUrl("https://api.github.com/graphql")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer ...your token here...")
+                .build();
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/restclient/FindOpenPullRequestsTest.java[tags=execute-restclient]
+
+include::../../pulpogato-graphql-fpt/src/test/java/io/github/pulpogato/graphql/FindOpenPullRequestsTest.java[tags=extract]
+
+    }
+}
+----
+
+[[github-files]]
+=== Parse GitHub repository files
+
+[[_github_files_example]]
+See <<file-models,Supported repository files>> for the available model types.
+
+Dependency:
+
+[source,kotlin,subs="attributes,verbatim"]
+----
+implementation("io.github.pulpogato:pulpogato-github-files:{pulpogato-version}")
+----
+
+Jackson 2 YAML parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-jackson2]
+----
+
+Jackson 3 YAML parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-jackson3]
+----
+
+Funding parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-funding]
+----
+
+Issue forms parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-issue-forms]
+----
+
+Release Drafter parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-release]
+----
+
+Discussion form parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-discussion]
+----
+
+Issue Template Chooser parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-issue-config]
+----
+
+Workflow template properties parsing example:
+
+[source,java,indent=0]
+----
+include::../../pulpogato-github-files/src/test/java/io/github/pulpogato/githubfiles/DocumentationIntegrationTest.java[tags=github-files-workflow-template-properties]
+----
+
+[[app-authentication]]
+=== Authenticate as a GitHub App
+
+[[_github_app_jwt_authentication]]
+Pulpogato provides `JwtFilter` to authenticate as a GitHub App using JSON Web Tokens (JWT).
+This is useful when you need to authenticate as the app itself rather than as an installation.
+
+==== JWT Filter Setup
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-jwt]
+----
+<1> The RSA private key in PEM format (PKCS#1 or PKCS#8), loaded from your GitHub App settings
+<2> Your GitHub App ID (or client ID) as a string
+<3> Add the filter to your WebClient
+
+See <<jwt-reference,JWT behavior>> for signing, token lifetime, and supported key formats.
+
+==== JWT Interceptor Setup (RestClient)
+
+`JwtClientHttpRequestInterceptor` is the `RestClient` equivalent of `JwtFilter`, offering the same behavior for blocking clients.
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-jwt-restclient]
+----
+<1> The RSA private key in PEM format (PKCS#1 or PKCS#8), loaded from your GitHub App settings
+<2> Your GitHub App ID (or client ID) as a string
+<3> Add the interceptor to your RestClient
+
+[[configure-cache]]
+=== Configure HTTP caching
+
+[[_http_caching]]
+Pulpogato provides `CachingExchangeFilterFunction` to cache HTTP responses based on standard HTTP caching headers (ETag, Last-Modified, Cache-Control).
+Start with an authenticated client from <<rest-clients,Configure a REST client>> and a Spring `Cache`.
+Register authentication filters or interceptors before caching so cache keys include the final Authorization header.
+Configure a size limit or expiry policy on the cache provider.
+See <<cache-identity,Credential isolation and cache lifetime>> before sharing a cache.
+See <<cache-reference,Cache reference>> for statuses, observations, and codec limits.
+
+==== Basic Caching Setup
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-cache]
+----
+<1> This is a Spring Cache (ConcurrentMapCache, Caffeine, Redis, etc.)
+<2> Add the caching filter to the client.
+
+==== Cache Metrics Setup
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-cache-metrics]
+----
+
+The cache builders default to `ObservationRegistry.NOOP`.
+A meter-backed observation registry makes `pulpogato.cache.get` and `pulpogato.cache.put` available as timers, whose counts can be used to calculate hit and revalidation ratios.
+Spring Boot applications can instead inject the auto-configured `ObservationRegistry` to integrate with both metrics and tracing.
+Cache size, entry, and eviction metrics depend on the configured Spring `Cache` provider and should be registered through that provider's Micrometer binder.
+
+==== Advanced Caching Options
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=advanced-cache]
+----
+<1> Prefix the credential-aware default key with an application-specific cache namespace.
+<2> Maximum response size to cache (default: 2MB)
+<3> Always send conditional requests when GitHub's freshness period is too long for your use case.
+
+==== Basic Caching Setup (RestClient)
+
+`CachingClientHttpRequestInterceptor` is the `RestClient` equivalent of `CachingExchangeFilterFunction`, offering the same caching behavior for blocking clients.
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-cache-restclient]
+----
+<1> This is a Spring Cache (ConcurrentMapCache, Caffeine, Redis, etc.)
+<2> Add the interceptor to your RestClient
+
+==== Advanced Caching Options (RestClient)
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=advanced-cache-restclient]
+----
+<1> Prefix the credential-aware default key with an application-specific cache namespace.
+<2> Maximum response size to cache (default: 2MB)
+<3> Always send conditional requests when GitHub's freshness period is too long for your use case.
+
+For custom WebClient codecs, supply the same `ExchangeStrategies` to the client and caching filter.
+See <<cache-codecs,Codec and response-size limits>>.
+
+[[rate-limit-metrics]]
+=== Monitor GitHub rate limits
+
+[[_rate_limit_metrics]]
+Pulpogato provides `MetricsExchangeFunction` to capture GitHub API rate limit information as Micrometer metrics.
+This helps monitor your API usage and avoid hitting rate limits.
+
+==== Basic Metrics Setup
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-metrics]
+----
+<1> This is a Micrometer MeterRegistry (SimpleMeterRegistry, PrometheusMeterRegistry, etc.) It could be injected from Spring.
+
+See <<rate-limit-reference,Rate limit metric names and tags>>.
+
+==== Advanced Metrics Options
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=advanced-metrics]
+----
+<1> Custom metric name prefix
+<2> Additional tags to add to all metrics
+
+==== Basic Metrics Setup (RestClient)
+
+`MetricsClientHttpRequestInterceptor` is the `RestClient` equivalent of `MetricsExchangeFunction`, offering the same rate-limit metrics for blocking clients.
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=setup-metrics-restclient]
+----
+<1> This is a Micrometer MeterRegistry (SimpleMeterRegistry, PrometheusMeterRegistry, etc.) It could be injected from Spring.
+
+==== Advanced Metrics Options (RestClient)
+
+[source,java,indent=0]
+----
+include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/DocumentationIntegrationTest.java[tags=advanced-metrics-restclient]
+----
+<1> Custom metric name prefix
+<2> Additional tags to add to all metrics

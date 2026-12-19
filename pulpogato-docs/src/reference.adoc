@@ -1,0 +1,292 @@
+[[reference]]
+== Reference
+
+Look up supported artifacts, configuration, and observable behavior here.
+For working examples, see <<how-to,How-to guides>>.
+
+[[installation]]
+=== Install Pulpogato
+
+[[_installation]]
+
+For releases, you can use https://central.sonatype.com/[Maven Central], https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#using-a-published-package[GitHub Packages], or https://jitpack.io[JitPack].
+
+The maven group id is `io.github.pulpogato`.
+Most maven artifact ids are `pulpogato-<api-type>-<gh-version>`.
+The `api-type` is one of `graphql` or `rest`.
+The `gh-version` is one of `ghec`,`fpt`, or `ghes-<GHES-version>`.
+To align versions across all Pulpogato modules, use the artifact `pulpogato-bom`.
+
+Look at https://github.com/pulpogato/pulpogato-demo[the demo project] for a working example.
+
+==== Maven Central
+
+This would be the URL for Maven Central.
+
+[source]
+----
+https://repo.maven.apache.org/maven2/
+----
+
+==== GitHub Packages
+
+This would be the URL for GitHub Packages.
+
+[source]
+----
+https://maven.pkg.github.com/pulpogato/pulpogato
+----
+
+==== Jitpack
+
+This would be the URL for Jitpack.
+
+[source]
+----
+https://jitpack.io/
+----
+
+Jitpack uses a different groupId for the artifact, though.
+Instead of `io.github.pulpogato`, you would use `com.github.pulpogato.pulpogato`.
+
+==== Sonatype Snapshots
+
+For snapshots, use this url.
+
+[source]
+----
+https://central.sonatype.com/repository/maven-snapshots/
+----
+
+.Example in a Gradle kotlin build script
+[%collapsible]
+====
+ifndef::pulpogato-version[]
+:pulpogato-version: PULPOGATO_VERSION
+endif::[]
+ifndef::spring-boot-version[]
+:spring-boot-version: SPRING_BOOT_VERSION
+endif::[]
+ifndef::dgs-client-version[]
+:dgs-client-version: DGS_CLIENT_VERSION
+endif::[]
+[source,kotlin,subs="attributes,verbatim"]
+----
+// These properties can also be set in gradle.properties
+ext {
+    set("ghVersion", "fpt")
+    set("pulpogatoVersion", "{pulpogato-version}")
+}
+
+repositories {
+    mavenCentral()
+}
+
+val ghVersion: String by project.ext
+val pulpogatoVersion: String by project.ext
+
+dependencies {
+    implementation(platform("io.github.pulpogato:pulpogato-bom:${pulpogatoVersion}"))
+    // Use enforcedPlatform(...) instead of platform(...) for strict version enforcement.
+
+    implementation("io.github.pulpogato:pulpogato-rest-${ghVersion}")
+    implementation("io.github.pulpogato:pulpogato-graphql-${ghVersion}")
+    implementation("io.github.pulpogato:pulpogato-github-files")
+    implementation("org.springframework.boot:spring-boot-starter-webflux:{spring-boot-version}")
+    implementation("com.netflix.graphql.dgs:graphql-dgs-client:{dgs-client-version}")
+}
+----
+====
+
+==== Available versions
+
+[cols="1,1,1"]
+|===
+|GitHub Version |GraphQL |REST
+
+|https://docs.github.com/en[FPT]
+|{central-prefix}pulpogato-graphql-fpt{central-middle}pulpogato-graphql-fpt{central-suffix} {snapshot-prefix}pulpogato-graphql-fpt{snapshot-middle}pulpogato-graphql-fpt{snapshot-suffix}
+|{central-prefix}pulpogato-rest-fpt{central-middle}pulpogato-rest-fpt{central-suffix} {snapshot-prefix}pulpogato-rest-fpt{snapshot-middle}pulpogato-rest-fpt{snapshot-suffix}
+
+|https://docs.github.com/en/enterprise-cloud@latest[GHEC]
+|{central-prefix}pulpogato-graphql-ghec{central-middle}pulpogato-graphql-ghec{central-suffix} {snapshot-prefix}pulpogato-graphql-ghec{snapshot-middle}pulpogato-graphql-ghec{snapshot-suffix}
+|{central-prefix}pulpogato-rest-ghec{central-middle}pulpogato-rest-ghec{central-suffix} {snapshot-prefix}pulpogato-rest-ghec{snapshot-middle}pulpogato-rest-ghec{snapshot-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.23[GHES-3.23]
+|{central-prefix}pulpogato-graphql-ghes-3.23{central-middle}pulpogato-graphql-ghes-3.23{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.23{snapshot-middle}pulpogato-graphql-ghes-3.23{snapshot-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.23{central-middle}pulpogato-rest-ghes-3.23{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.23{snapshot-middle}pulpogato-rest-ghes-3.23{snapshot-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.22[GHES-3.22]
+|{central-prefix}pulpogato-graphql-ghes-3.22{central-middle}pulpogato-graphql-ghes-3.22{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.22{snapshot-middle}pulpogato-graphql-ghes-3.22{snapshot-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.22{central-middle}pulpogato-rest-ghes-3.22{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.22{snapshot-middle}pulpogato-rest-ghes-3.22{snapshot-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.21[GHES-3.21]
+|{central-prefix}pulpogato-graphql-ghes-3.21{central-middle}pulpogato-graphql-ghes-3.21{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.21{snapshot-middle}pulpogato-graphql-ghes-3.21{snapshot-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.21{central-middle}pulpogato-rest-ghes-3.21{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.21{snapshot-middle}pulpogato-rest-ghes-3.21{snapshot-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.20[GHES-3.20]
+|{central-prefix}pulpogato-graphql-ghes-3.20{central-middle}pulpogato-graphql-ghes-3.20{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.20{snapshot-middle}pulpogato-graphql-ghes-3.20{snapshot-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.20{central-middle}pulpogato-rest-ghes-3.20{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.20{snapshot-middle}pulpogato-rest-ghes-3.20{snapshot-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.19[GHES-3.19]
+|{central-prefix}pulpogato-graphql-ghes-3.19{central-middle}pulpogato-graphql-ghes-3.19{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.19{snapshot-middle}pulpogato-graphql-ghes-3.19{snapshot-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.19{central-middle}pulpogato-rest-ghes-3.19{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.19{snapshot-middle}pulpogato-rest-ghes-3.19{snapshot-suffix}
+
+|===
+
+.EOL Versions
+[%collapsible]
+====
+
+[cols="1,1,1"]
+|===
+|GitHub Version |GraphQL |REST
+
+|https://docs.github.com/en/enterprise-server@3.18[GHES-3.18]
+|{central-prefix}pulpogato-graphql-ghes-3.18{deprecated-middle}pulpogato-graphql-ghes-3.18{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.18{deprecated-middle}pulpogato-rest-ghes-3.18{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.17[GHES-3.17]
+|{central-prefix}pulpogato-graphql-ghes-3.17{deprecated-middle}pulpogato-graphql-ghes-3.17{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.17{deprecated-middle}pulpogato-rest-ghes-3.17{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.16[GHES-3.16]
+|{central-prefix}pulpogato-graphql-ghes-3.16{deprecated-middle}pulpogato-graphql-ghes-3.16{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.16{deprecated-middle}pulpogato-rest-ghes-3.16{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.15[GHES-3.15]
+|{central-prefix}pulpogato-graphql-ghes-3.15{deprecated-middle}pulpogato-graphql-ghes-3.15{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.15{deprecated-middle}pulpogato-rest-ghes-3.15{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.14[GHES-3.14]
+|{central-prefix}pulpogato-graphql-ghes-3.14{deprecated-middle}pulpogato-graphql-ghes-3.14{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.14{deprecated-middle}pulpogato-rest-ghes-3.14{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.13[GHES-3.13]
+|{central-prefix}pulpogato-graphql-ghes-3.13{deprecated-middle}pulpogato-graphql-ghes-3.13{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.13{deprecated-middle}pulpogato-rest-ghes-3.13{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.12[GHES-3.12]
+|{central-prefix}pulpogato-graphql-ghes-3.12{deprecated-middle}pulpogato-graphql-ghes-3.12{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.12{deprecated-middle}pulpogato-rest-ghes-3.12{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.11[GHES-3.11]
+|{central-prefix}pulpogato-graphql-ghes-3.11{deprecated-middle}pulpogato-graphql-ghes-3.11{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.11{deprecated-middle}pulpogato-rest-ghes-3.11{central-suffix}
+
+|https://docs.github.com/en/enterprise-server@3.10[GHES-3.10]
+|{central-prefix}pulpogato-graphql-ghes-3.10{deprecated-middle}pulpogato-graphql-ghes-3.10{central-suffix}
+|{central-prefix}pulpogato-rest-ghes-3.10{deprecated-middle}pulpogato-rest-ghes-3.10{central-suffix}
+
+|===
+
+====
+
+==== Shared modules
+
+[cols="2,1"]
+|===
+|Module |Version
+
+a|*pulpogato-common*
+
+Shared types used by both REST and GraphQL modules, such as common models and utilities.
+|{central-prefix}pulpogato-common{central-middle}pulpogato-common{central-suffix} {snapshot-prefix}pulpogato-common{snapshot-middle}pulpogato-common{snapshot-suffix}
+
+a|*pulpogato-bom*
+
+BOM to align versions across all Pulpogato modules.
+It is recommended to use this BOM in your build system to ensure all Pulpogato modules are on the same version.
+|{central-prefix}pulpogato-bom{central-middle}pulpogato-bom{central-suffix} {snapshot-prefix}pulpogato-bom{snapshot-middle}pulpogato-bom{snapshot-suffix}
+
+a|*pulpogato-github-files*
+
+Supports parsing Actions, Workflows, and Release configuration files.
+|{central-prefix}pulpogato-github-files{central-middle}pulpogato-github-files{central-suffix} {snapshot-prefix}pulpogato-github-files{snapshot-middle}pulpogato-github-files{snapshot-suffix}
+
+|===
+
+[[redirect-handling]]
+=== REST redirect behavior
+
+[[_redirect_handling]]
+The default REST clients follow redirects only within the same origin: the scheme, host, and effective port must match.
+Relative redirects for renamed repositories continue to work, and an omitted port matches the scheme's default port.
+Cross-origin redirects, HTTPS-to-HTTP redirects, and destinations containing user information are returned as 3xx responses with their `Location` header intact.
+Inspect the destination and make a separate request with credentials appropriate for that origin when following one is necessary.
+This prevents authentication filters from forwarding credentials to a different origin.
+
+[[file-models]]
+=== Supported repository files
+
+`pulpogato-github-files` provides typed models for common repository files:
+
+* Action metadata (`action.yml`) as `GithubAction`
+* Discussion forms (`.github/DISCUSSION_TEMPLATE/*.yml`) as `GithubDiscussion`
+* Funding configuration (`.github/FUNDING.yml`) as `GithubFunding`
+* Issue Template Chooser config (`.github/ISSUE_TEMPLATE/config.yml`) as `GithubIssueConfig`
+* Issue forms (`.github/ISSUE_TEMPLATE/*.yml`) as `GithubIssueForms`
+* Release Drafter config (`.github/release.yml`) as `GithubReleaseConfig`
+* Workflow files (`.github/workflows/*.yml`) as `GithubWorkflow`
+* Workflow template properties (`.github/workflow-templates/*.properties.json`) as `GithubWorkflowTemplateProperties`
+
+The module supports both Jackson 2 (`com.fasterxml.jackson`) and Jackson 3 (`tools.jackson`).
+
+[[jwt-reference]]
+=== JWT behavior
+
+The filter:
+
+* Generates RS256-signed JWTs per GitHub's requirements
+* Sets `iat` (issued at) 60 seconds in the past to account for clock drift
+* Sets `exp` (expiration) to 9 minutes in the future
+* Caches tokens and refreshes them 30 seconds before expiry
+* Supports both PKCS#1 (`BEGIN RSA PRIVATE KEY`) and PKCS#8 (`BEGIN PRIVATE KEY`) formats
+
+[[cache-reference]]
+=== Cache reference
+
+==== Cacheable responses and upgrades
+
+Only complete `200 OK` responses are stored; requests with `Range` bypass cache lookup and storage.
+The default key mappers use a versioned representation namespace so entries from versions that cached non-200 responses are ignored after upgrading.
+When using custom key mappers, clear existing cache entries or change the mapper's namespace when upgrading from such a version.
+
+==== Response statuses and observations
+
+The response includes an `X-Pulpogato-Cache` header indicating the cache status:
+
+* `HIT` - Response served from cache without server request
+* `MISS` - No prior cache entry; response fetched from server and cached
+* `REVALIDATED` - Cache entry was stale; server returned 304, confirming it was still valid, and the cached response body is returned
+* `INVALIDATED` - Cache entry was stale; server returned a fresh 200, invalidating the stored value, which is replaced with the new response
+* `SKIP` - Response too large to cache (still returned to caller)
+
+When an `ObservationRegistry` is configured, each lookup and store decision is also recorded as a Micrometer observation (`pulpogato.cache.get` / `pulpogato.cache.put`) tagged with `cache.status` (`HIT`/`STALE`/`MISS`/`UNKNOWN` on the get, `STORED`/`REVALIDATED`/`INVALIDATED`/`SKIP` on the put).
+An `INVALIDATED` observation records either replacement of a stale entry with a fresh 200 or a defensive eviction attempt after `no-store`, a successful non-200 response, or a full-success Range fallback.
+Eviction attempts are recorded even on cache misses, so this metric does not imply that an entry existed or a new response was cached.
+Both observations have low-cardinality `cache.name`, `cache.client`, and `server.address` tags.
+They also have high-cardinality `uri` and `cache.key` values for tracing; the default cache key is a SHA-256 hash.
+Stores have a low-cardinality `cache.skip.reason` of `NONE`, `NO_CACHE_HEADERS`, `CONTENT_LENGTH`, `BODY_SIZE`, or `NO_STORE`.
+
+[[cache-codecs]]
+==== Codec and response-size limits
+
+When configuring custom WebClient codecs, pass matching `ExchangeStrategies` to the WebClient and the caching filter's `exchangeStrategies(...)` builder option.
+The filter uses these strategies consistently for cacheable network responses, cache hits, and revalidated entries, while retaining network response cookies and request metadata.
+Without an explicit `exchangeStrategies(...)` setting, these responses retain the existing 16 MB decoding limit.
+When supplying custom strategies, configure `defaultCodecs().maxInMemorySize(...)` as needed; Spring's default is 256 KB.
+This decoding limit is independent of `maxCacheableSize`, which only controls whether a response is stored in the cache.
+Responses that bypass caching, such as `no-store` responses or those with a declared `Content-Length` above `maxCacheableSize`, keep the WebClient's codecs and decoding limit.
+
+[[rate-limit-reference]]
+=== Rate limit metric names and tags
+
+The filter extracts these headers from GitHub responses and creates gauges:
+
+* `github.api.rateLimit.limit` - Maximum requests allowed
+* `github.api.rateLimit.remaining` - Requests remaining in current window
+* `github.api.rateLimit.used` - Requests used in current window
+* `github.api.rateLimit.secondsToReset` - Seconds until rate limit resets
+
+All metrics are tagged with the `resource` (e.g., "core", "search", "graphql").

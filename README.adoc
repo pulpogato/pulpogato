@@ -1,16 +1,6 @@
 = Pulpogato
-:package: io.github.pulpogato
-:package-path: io/github/pulpogato
-:package-path-encoded: io%2Fgithub%2Fpulpogato
-:snapshot-prefix: image:https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2F{package-path-encoded}%2F
-:snapshot-middle: %2Fmaven-metadata.xml&style=for-the-badge&label=S[alt=Maven Snapshot,height=30,link="https://central.sonatype.com/repository/maven-snapshots/{package-path}/
-:snapshot-suffix: /maven-metadata.xml"]
-:central-prefix: image:https://img.shields.io/maven-central/v/{package}/
-:central-middle: ?strategy=highestVersion&filter=!*-rc*&style=for-the-badge&label=R&color=green[alt=Maven Central Version,height=30,link="https://central.sonatype.com/artifact/{package}/
-:central-suffix: /overview"]
-:deprecated-middle: ?style=for-the-badge&label=R&color=lightgrey[alt=Maven Central Version,height=30,link="https://central.sonatype.com/artifact/{package}/
 
-Pulpogato is a java client for GitHub.
+Pulpogato is a Java client for GitHub.
 _Pulpogato_ is Spanish for _Octopus-Cat_.
 
 image:images/Pulpogato.png[alt=Pulpogato logo. An octocat in the style of Pablo Picasso.,width=300]
@@ -21,367 +11,45 @@ image:https://img.shields.io/github/commits-since/pulpogato/pulpogato/latest?sty
 &nbsp;
 image:https://img.shields.io/github/actions/workflow/status/pulpogato/pulpogato/check-issues-statuses.yml?style=for-the-badge&label=Issues%20Statuses[Issues Statuses, link="https://github.com/pulpogato/pulpogato/actions/workflows/check-issues-statuses.yml"]
 
-== Usage
+== Get started
 
-// tag::installation[]
+Use Java 21 or later.
+Add the BOM and the module matching your GitHub API and server version:
 
-For releases, you can use https://central.sonatype.com/[Maven Central], https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry#using-a-published-package[GitHub Packages], or https://jitpack.io[JitPack].
-
-The maven group id is `io.github.pulpogato`.
-Most maven artifact ids are `pulpogato-<api-type>-<gh-version>`.
-The `api-type` is one of `graphql` or `rest`.
-The `gh-version` is one of `ghec`,`fpt`, or `ghes-<GHES-version>`.
-To align versions across all Pulpogato modules, use the artifact `pulpogato-bom`.
-
-Look at https://github.com/pulpogato/pulpogato-demo[the demo project] for a working example.
-
-=== Maven Central
-
-This would be the URL for Maven Central.
-
-[source]
+[source,kotlin]
 ----
-https://repo.maven.apache.org/maven2/
+implementation(platform("io.github.pulpogato:pulpogato-bom:PULPOGATO_VERSION"))
+implementation("io.github.pulpogato:pulpogato-rest-fpt")
 ----
 
-=== GitHub Packages
+Replace `PULPOGATO_VERSION` with a https://central.sonatype.com/artifact/io.github.pulpogato/pulpogato-bom[released version].
+Follow https://pulpogato.github.io/pulpogato/#first-rest-call[Your first REST call] for a complete runnable example.
+See the https://github.com/pulpogato/pulpogato-demo[demo project] for another working application.
 
-This would be the URL for GitHub Packages.
+== Documentation
 
-[source]
-----
-https://maven.pkg.github.com/pulpogato/pulpogato
-----
+* https://pulpogato.github.io/pulpogato/#tutorials[Tutorials]: learn by making a working API call.
+* https://pulpogato.github.io/pulpogato/#how-to[How-to guides]: configure clients, authentication, pagination, webhooks, caching, and metrics.
+* https://pulpogato.github.io/pulpogato/#reference[Reference]: look up artifacts, supported GitHub versions, options, and runtime behavior.
+* https://pulpogato.github.io/pulpogato/#explanation[Explanation]: understand API choices, generated models, and caching.
 
-=== Jitpack
+== Contributing
 
-This would be the URL for Jitpack.
-
-[source]
-----
-https://jitpack.io/
-----
-
-Jitpack uses a different groupId for the artifact, though.
-Instead of `io.github.pulpogato`, you would use `com.github.pulpogato.pulpogato`.
-
-=== Sonatype Snapshots
-
-For snapshots, use this url.
-
-[source]
-----
-https://central.sonatype.com/repository/maven-snapshots/
-----
-
-.Example in a Gradle kotlin build script
-[%collapsible]
-====
-ifndef::pulpogato-version[]
-:pulpogato-version: PULPOGATO_VERSION
-endif::[]
-ifndef::spring-boot-version[]
-:spring-boot-version: SPRING_BOOT_VERSION
-endif::[]
-ifndef::dgs-client-version[]
-:dgs-client-version: DGS_CLIENT_VERSION
-endif::[]
-[source,kotlin,subs="attributes,verbatim"]
-----
-// These properties can also be set in gradle.properties
-ext {
-    set("ghVersion", "fpt")
-    set("pulpogatoVersion", "{pulpogato-version}")
-}
-
-repositories {
-    mavenCentral()
-}
-
-val ghVersion: String by project.ext
-val pulpogatoVersion: String by project.ext
-
-dependencies {
-    implementation(platform("io.github.pulpogato:pulpogato-bom:${pulpogatoVersion}"))
-    // Use enforcedPlatform(...) instead of platform(...) for strict version enforcement.
-
-    implementation("io.github.pulpogato:pulpogato-rest-${ghVersion}")
-    implementation("io.github.pulpogato:pulpogato-graphql-${ghVersion}")
-    implementation("io.github.pulpogato:pulpogato-github-files")
-    implementation("org.springframework.boot:spring-boot-starter-webflux:{spring-boot-version}")
-    implementation("com.netflix.graphql.dgs:graphql-dgs-client:{dgs-client-version}")
-}
-----
-====
-
-== Available versions
-
-[cols="1,1,1"]
-|===
-|GitHub Version |GraphQL |REST
-
-|https://docs.github.com/en[FPT]
-|{central-prefix}pulpogato-graphql-fpt{central-middle}pulpogato-graphql-fpt{central-suffix} {snapshot-prefix}pulpogato-graphql-fpt{snapshot-middle}pulpogato-graphql-fpt{snapshot-suffix}
-|{central-prefix}pulpogato-rest-fpt{central-middle}pulpogato-rest-fpt{central-suffix} {snapshot-prefix}pulpogato-rest-fpt{snapshot-middle}pulpogato-rest-fpt{snapshot-suffix}
-
-|https://docs.github.com/en/enterprise-cloud@latest[GHEC]
-|{central-prefix}pulpogato-graphql-ghec{central-middle}pulpogato-graphql-ghec{central-suffix} {snapshot-prefix}pulpogato-graphql-ghec{snapshot-middle}pulpogato-graphql-ghec{snapshot-suffix}
-|{central-prefix}pulpogato-rest-ghec{central-middle}pulpogato-rest-ghec{central-suffix} {snapshot-prefix}pulpogato-rest-ghec{snapshot-middle}pulpogato-rest-ghec{snapshot-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.23[GHES-3.23]
-|{central-prefix}pulpogato-graphql-ghes-3.23{central-middle}pulpogato-graphql-ghes-3.23{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.23{snapshot-middle}pulpogato-graphql-ghes-3.23{snapshot-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.23{central-middle}pulpogato-rest-ghes-3.23{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.23{snapshot-middle}pulpogato-rest-ghes-3.23{snapshot-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.22[GHES-3.22]
-|{central-prefix}pulpogato-graphql-ghes-3.22{central-middle}pulpogato-graphql-ghes-3.22{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.22{snapshot-middle}pulpogato-graphql-ghes-3.22{snapshot-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.22{central-middle}pulpogato-rest-ghes-3.22{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.22{snapshot-middle}pulpogato-rest-ghes-3.22{snapshot-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.21[GHES-3.21]
-|{central-prefix}pulpogato-graphql-ghes-3.21{central-middle}pulpogato-graphql-ghes-3.21{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.21{snapshot-middle}pulpogato-graphql-ghes-3.21{snapshot-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.21{central-middle}pulpogato-rest-ghes-3.21{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.21{snapshot-middle}pulpogato-rest-ghes-3.21{snapshot-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.20[GHES-3.20]
-|{central-prefix}pulpogato-graphql-ghes-3.20{central-middle}pulpogato-graphql-ghes-3.20{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.20{snapshot-middle}pulpogato-graphql-ghes-3.20{snapshot-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.20{central-middle}pulpogato-rest-ghes-3.20{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.20{snapshot-middle}pulpogato-rest-ghes-3.20{snapshot-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.19[GHES-3.19]
-|{central-prefix}pulpogato-graphql-ghes-3.19{central-middle}pulpogato-graphql-ghes-3.19{central-suffix} {snapshot-prefix}pulpogato-graphql-ghes-3.19{snapshot-middle}pulpogato-graphql-ghes-3.19{snapshot-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.19{central-middle}pulpogato-rest-ghes-3.19{central-suffix} {snapshot-prefix}pulpogato-rest-ghes-3.19{snapshot-middle}pulpogato-rest-ghes-3.19{snapshot-suffix}
-
-|===
-
-.EOL Versions
-[%collapsible]
-====
-
-[cols="1,1,1"]
-|===
-|GitHub Version |GraphQL |REST
-
-|https://docs.github.com/en/enterprise-server@3.18[GHES-3.18]
-|{central-prefix}pulpogato-graphql-ghes-3.18{deprecated-middle}pulpogato-graphql-ghes-3.18{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.18{deprecated-middle}pulpogato-rest-ghes-3.18{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.17[GHES-3.17]
-|{central-prefix}pulpogato-graphql-ghes-3.17{deprecated-middle}pulpogato-graphql-ghes-3.17{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.17{deprecated-middle}pulpogato-rest-ghes-3.17{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.16[GHES-3.16]
-|{central-prefix}pulpogato-graphql-ghes-3.16{deprecated-middle}pulpogato-graphql-ghes-3.16{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.16{deprecated-middle}pulpogato-rest-ghes-3.16{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.15[GHES-3.15]
-|{central-prefix}pulpogato-graphql-ghes-3.15{deprecated-middle}pulpogato-graphql-ghes-3.15{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.15{deprecated-middle}pulpogato-rest-ghes-3.15{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.14[GHES-3.14]
-|{central-prefix}pulpogato-graphql-ghes-3.14{deprecated-middle}pulpogato-graphql-ghes-3.14{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.14{deprecated-middle}pulpogato-rest-ghes-3.14{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.13[GHES-3.13]
-|{central-prefix}pulpogato-graphql-ghes-3.13{deprecated-middle}pulpogato-graphql-ghes-3.13{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.13{deprecated-middle}pulpogato-rest-ghes-3.13{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.12[GHES-3.12]
-|{central-prefix}pulpogato-graphql-ghes-3.12{deprecated-middle}pulpogato-graphql-ghes-3.12{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.12{deprecated-middle}pulpogato-rest-ghes-3.12{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.11[GHES-3.11]
-|{central-prefix}pulpogato-graphql-ghes-3.11{deprecated-middle}pulpogato-graphql-ghes-3.11{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.11{deprecated-middle}pulpogato-rest-ghes-3.11{central-suffix}
-
-|https://docs.github.com/en/enterprise-server@3.10[GHES-3.10]
-|{central-prefix}pulpogato-graphql-ghes-3.10{deprecated-middle}pulpogato-graphql-ghes-3.10{central-suffix}
-|{central-prefix}pulpogato-rest-ghes-3.10{deprecated-middle}pulpogato-rest-ghes-3.10{central-suffix}
-
-|===
-
-====
-
-=== Shared modules
-
-[cols="2,1"]
-|===
-|Module |Version
-
-a|*pulpogato-common*
-
-Shared types used by both REST and GraphQL modules, such as common models and utilities.
-|{central-prefix}pulpogato-common{central-middle}pulpogato-common{central-suffix} {snapshot-prefix}pulpogato-common{snapshot-middle}pulpogato-common{snapshot-suffix}
-
-a|*pulpogato-bom*
-
-BOM to align versions across all Pulpogato modules.
-It is recommended to use this BOM in your build system to ensure all Pulpogato modules are on the same version.
-|{central-prefix}pulpogato-bom{central-middle}pulpogato-bom{central-suffix} {snapshot-prefix}pulpogato-bom{snapshot-middle}pulpogato-bom{snapshot-suffix}
-
-a|*pulpogato-github-files*
-
-Supports parsing Actions, Workflows, and Release configuration files.
-|{central-prefix}pulpogato-github-files{central-middle}pulpogato-github-files{central-suffix} {snapshot-prefix}pulpogato-github-files{snapshot-middle}pulpogato-github-files{snapshot-suffix}
-
-|===
-
-// end::installation[]
-
-== Development
-
-Install JDK 21 first.
-
-The REST codegen plugin is a separate Gradle build.
-Run its checks before building the main project:
+Install JDK 21, then check the REST codegen plugin before building the main project:
 
 [source,shell]
 ----
 ./gradlew --project-dir gradle/pulpogato-rest-codegen check
-./gradlew build
+./gradlew build --max-workers=3
 ----
 
-If you have low memory or CPU, you can customize parallelism with `--max-workers`.
-
-=== Common dependency compatibility
-
-`pulpogato-common` compiles production code and tests against the `common*Baseline` versions in `gradle/libs.versions.toml`.
-`check` runs the same compiled tests on the Spring Boot 4.0 floor, the Spring Boot 4.1 compatibility target, the latest Spring Boot platform, and the latest test-only versions together and one family at a time.
-The per-library tasks use the baseline Spring Boot version and test the `common*Latest` version of Micrometer, Jackson 2, Jackson 3, or Spring WebFlux.
-The WebFlux tasks align Spring Framework modules at the selected version and let that runtime resolve Reactor Core.
-Jackson 2 and 3 share Jackson Annotations, so the two versions can affect which annotations JAR is selected.
-GitHub Actions runs each dependency family's compatibility tests in a separate matrix job.
+See the https://pulpogato.github.io/pulpogato/#contributing[contributor documentation] for test recording, schema maintenance, and dependency compatibility.
+Documentation sources are in link:pulpogato-docs/src/index.adoc[pulpogato-docs/src/].
+Build the HTML documentation with:
 
 [source,shell]
-----
-./gradlew :pulpogato-common:check
-./gradlew :pulpogato-common:testWithSpringBoot4.1.2
-./gradlew :pulpogato-common:testWithMicrometer-1.18.0
-./gradlew :pulpogato-common:testWithJackson2-2.23.0
-./gradlew :pulpogato-common:testWithJackson3-3.3.0
-./gradlew :pulpogato-common:testWithWebFlux-7.1.0
-----
-
-Use `commonSpringBootVersions`, `commonMicrometerVersions`, `commonJackson2Versions`, `commonJackson3Versions`, or `commonWebFluxVersions` to add comma-separated versions with `-P`.
-Each additional version gets its own task and runs as part of `check`.
-For example, `-PcommonJackson3Versions=3.2.4` adds `testWithJackson3-3.2.4`.
-The versioned tasks support Gradle's `--tests` filter.
-Renovate opens PRs for new stable `common*Latest` versions so CI tests them against the existing compile floor.
-Patches can automerge after required checks pass. Minor and major updates require a manual merge.
-Change `common*Baseline` versions deliberately when changing the supported compile floor.
-The published dependency versions for Jackson and Micrometer Observation follow the baseline so consumers can resolve that stack.
-
-=== Build performance
-
-Laptop and PR builds are tuned for speed, so two pieces of optional work are off by default.
-
-`-Pcodegen.format=true` runs Palantir Java Format over the generated sources.
-Formatting is cosmetic and only affects the readability of the published sources jar, so it is skipped by default and saves roughly 13-15 seconds per REST module.
-CI turns it on automatically when building snapshot, candidate, and final artifacts.
-
-`-Pcoverage=true` enables JaCoCo.
-Coverage collection and its report are a CI/reporting concern, so they stay off the default critical path.
-
-Tests run in parallel across forked JVMs (`maxParallelForks`), which the data-driven generated tests benefit from the most.
-
-=== Automatically generated tests
-
-When the REST schema contains examples, they are automatically converted to tests in the generated test sources directory.
-
-=== Integration tests
-
-To contribute a test for the REST API or GraphQL API:
-
-1. Write a test like the ones in `UserApiIntegrationTest`.
-2. Then set up the environment variable `GITHUB_TOKEN`.
-3. **If you're running a test against a GitHub Enterprise** instance, set up `GITHUB_HOST` and `GITHUB_PORT` as well.
-4. Run a command like `./gradlew :pulpogato-rest-fpt:test --tests AppsApiIntegrationTest`.
-+
-[source, bash]
-----
-GITHUB_TOKEN=$(gh auth token) \
-    ./gradlew :pulpogato-rest-fpt:test --tests AppsApiIntegrationTest
-----
-Or if you're using GHES:
-+
-[source, bash]
-----
-GITHUB_TOKEN=$(gh auth token) GITHUB_HOST=ghes.example.com GITHUB_PORT=8443 \
-    ./gradlew :pulpogato-rest-ghes-3.17:test --tests AppsApiIntegrationTest
-----
-5. That generates a YAML file in `src/test/resources`. If it needs cleaning up for sensitive data, do so.
-
-=== REST Webhook tests
-
-To contribute a Webhook test:
-
-1. Capture the HTTP request from the webhook using any tool. If you're looking at public data, something like RequestBin is useful.
-2. Clean up the data and place it in `pulpogato-rest-tests/src/main/resources/webhooks/` under the right directory based on the `x-github-event` header.
-3. Verify the tests work.
-
-=== Schema additions
-
-GitHub's OpenAPI schema may sometimes be incomplete or missing properties that exist in the actual API responses.
-Pulpogato supports extending OpenAPI documents through `*.schema.json` files.
-
-Schema additions are loaded from two locations:
-
-1. `pulpogato-common/src/main/resources/` - additions that apply to all REST modules
-2. `pulpogato-rest-<version>/src/main/resources/` - additions specific to a single version
-
-The files follow the OpenAPI 3.1.0 format and are merged additively with optional deletion markers:
-
-* `components.schemas` entries can add new schemas or new properties to existing schemas.
-* `paths` entries can add missing endpoint details (for example additional response media types).
-* Setting any override node to `null` deletes the corresponding node from the base schema.
-
-.Example: `user.suspendedAt.schema.json`
-[%collapsible]
-====
-[source,json]
-----
-{
-  "openapi": "3.1.0",
-  "info": {
-    "title": "Additions Schema",
-    "version": "1.0.0"
-  },
-  "components": {
-    "schemas": {
-      "public-user": {
-        "properties": {
-          "suspended_at": {
-            "type": ["string", "null"],
-            "format": "date-time",
-            "description": "https://github.com/github/rest-api-description/issues/5667"
-          }
-        }
-      }
-    }
-  },
-  "paths": {}
-}
-----
-====
-
-This adds the `suspended_at` property to the `public-user` schema.
-The property will be available as `suspendedAt` in the generated Java code.
-
-=== Asciidoctor docs
-
-To run asciidoctor locally, run this command.
-
-[source, bash]
 ----
 ./gradlew :pulpogato-docs:asciidoctor
 ----
 
-This task uses the Gradle Asciidoctor plugin and writes output to `pulpogato-docs/build/docs/asciidoc/html/index.html`.
-
-== Schema maintenance
-
-// tag::schema-maintenance[]
-REST schemas are pinned by `gh.api.commit` and GraphQL schemas by `gh.graphql.commit` in `gradle.properties`.
-Renovate opens separate PRs for changes to the pinned REST, GraphQL, SchemaStore, and GitHub Actions typing schema revisions from 9 to 10 a.m. Pacific on Fridays.
-Scheduled updates to existing schema PRs use the same window.
-The `Update Schema Version` workflow is available for manual runs from GitHub Actions.
-Both update paths store full commit digests so manual runs preserve pins already updated by Renovate.
-For a local update, run `./gradlew updateGraphqlSchemaVersion`, review the property change, and run `./gradlew check --max-workers=3` before committing it.
-Normal builds download GraphQL schemas from that immutable GitHub Docs revision.
-// end::schema-maintenance[]
+Open `pulpogato-docs/build/docs/asciidoc/html/index.html` to preview the result.
