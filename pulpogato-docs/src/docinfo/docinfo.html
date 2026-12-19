@@ -109,6 +109,11 @@ body.article {
     color: var(--docs-ink);
 }
 
+#content .tableblock code {
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
 #content .listingblock pre,
 #content .listingblock pre.rouge {
     background: var(--docs-code);
@@ -145,6 +150,18 @@ body.article {
     background: var(--docs-active);
     color: var(--docs-accent);
     font-weight: 650;
+}
+
+@media screen and (max-width: 767px) {
+    #toc.toc2 > ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.5rem;
+    }
+
+    #toc.toc2 ul ul {
+        display: none;
+    }
 }
 
 @media screen and (min-width: 768px) {

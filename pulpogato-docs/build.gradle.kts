@@ -42,7 +42,7 @@ val asciidoctorHtml =
     tasks.named<AsciidoctorTask>("asciidoctorHtml") {
         val logo = docsLogo.asFile
         val publishedLogo = outputDir.map { it.file("images/${logo.name}") }
-        inputs.file(rootProject.layout.projectDirectory.file("README.adoc")).withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.files(fileTree("src") { include("**/*.adoc") }).withPathSensitivity(PathSensitivity.RELATIVE)
         inputs.file(logo).withPathSensitivity(PathSensitivity.NAME_ONLY)
         doLast {
             logo.copyTo(publishedLogo.get().asFile, overwrite = true)

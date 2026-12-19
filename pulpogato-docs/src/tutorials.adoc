@@ -1,0 +1,143 @@
+[[tutorials]]
+== Tutorials
+
+Follow this exercise from an empty directory to a working GitHub API call.
+It uses public GitHub (`fpt`) and Spring's blocking RestClient.
+
+[[first-rest-call]]
+=== Your first REST call
+
+You will create a small Java application that prints the login of your authenticated GitHub user.
+You need JDK 21, a Gradle installation that supports Java 21, a GitHub account, and access to Maven Central and `api.github.com`.
+Run the commands from the project directory you create below.
+
+==== Create the project
+
+Create an empty directory called `pulpogato-first-call` with these files:
+
+[source,text]
+----
+pulpogato-first-call/
+  settings.gradle.kts
+  build.gradle.kts
+  src/main/java/FirstCall.java
+----
+
+Put this in `settings.gradle.kts`:
+
+[source,kotlin]
+----
+rootProject.name = "pulpogato-first-call"
+----
+
+Put this in `build.gradle.kts`:
+
+[source,kotlin,subs="attributes,verbatim"]
+----
+plugins {
+    application
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
+}
+
+dependencies {
+    implementation(platform("io.github.pulpogato:pulpogato-bom:{pulpogato-version}"))
+    implementation("io.github.pulpogato:pulpogato-rest-fpt")
+    implementation("org.springframework.boot:spring-boot-starter-web:{spring-boot-version}")
+}
+
+application {
+    mainClass.set("FirstCall")
+}
+----
+
+The BOM keeps Pulpogato dependencies on the same release.
+The `rest-fpt` module contains the REST client for public GitHub.
+The Spring starter supplies the HTTP and JSON support used by this example.
+
+==== Supply a GitHub token
+
+Create a https://github.com/settings/personal-access-tokens/new[fine-grained personal access token] for your account.
+This exercise only reads your own user profile and does not require repository access.
+Set the token as the `GITHUB_TOKEN` environment variable in the terminal where you will run Gradle.
+For example, if you already use GitHub CLI and are signed in, run:
+
+[source,shell]
+----
+export GITHUB_TOKEN="$(gh auth token)"
+----
+
+==== Call GitHub and print your login
+
+Put this complete program in `src/main/java/FirstCall.java`:
+
+[source,java]
+----
+import io.github.pulpogato.rest.api.UsersApi;
+import io.github.pulpogato.rest.api.restclient.RestClients;
+import io.github.pulpogato.rest.schemas.PrivateUser;
+import io.github.pulpogato.rest.schemas.PublicUser;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.client.RestClient;
+
+public class FirstCall {
+    public static void main(String[] args) {
+        var token = System.getenv("GITHUB_TOKEN");
+        if (token == null || token.isBlank()) {
+            throw new IllegalStateException("Set GITHUB_TOKEN before running this program");
+        }
+
+        var restClient = RestClient.builder()
+                .baseUrl("https://api.github.com")
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .build(); // <1>
+
+include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/restclient/UsersApiIntegrationTest.java[tags=getAuthenticatedPublic]
+
+        var login = switch (authenticated.getBody()) {
+            case PublicUser user -> user.getLogin();
+            case PrivateUser user -> user.getLogin();
+            case null -> throw new IllegalStateException("GitHub returned an empty response");
+            default -> throw new IllegalStateException("GitHub returned an unexpected user representation");
+        };
+        System.out.println("Hello, " + login + "!");
+    }
+}
+----
+<1> Configure the GitHub API URL and bearer token.
+<2> Wrap the configured Spring RestClient in Pulpogato's client factory.
+<3> Select the generated Users API.
+<4> Request the authenticated user's profile.
+
+The token determines whether GitHub returns a public or private user representation.
+The switch handles both.
+
+==== Run the application
+
+From `pulpogato-first-call`, run:
+
+[source,shell]
+----
+gradle --no-daemon run
+----
+
+Alongside Gradle's output, you should see your own login:
+
+[source,text]
+----
+Hello, YOUR_GITHUB_LOGIN!
+----
+
+If the program reports that `GITHUB_TOKEN` is missing, set it in the same terminal and run again.
+If GitHub returns `401 Unauthorized`, replace the token with a valid, unexpired token.
+
+You have configured an HTTP client, selected a generated API, and decoded GitHub's response into a Java model.
+Continue with <<pagination,Paginate REST results>> to work with list endpoints, or read <<client-choices,Choose an API and HTTP client>> before adding other client styles.
