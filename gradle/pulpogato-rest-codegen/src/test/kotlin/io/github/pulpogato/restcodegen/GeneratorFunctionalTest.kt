@@ -178,10 +178,16 @@ private fun writeGeneratorProject(directory: File) {
     )
 }
 
-internal fun runGeneratorFixture(directory: File) =
-    GradleRunner
-        .create()
-        .withProjectDir(directory)
-        .withPluginClasspath()
-        .withArguments("generateFixture", "--build-cache", "--configuration-cache", "--no-scan", "--no-watch-fs", "--max-workers=2")
-        .build()
+internal fun runGeneratorFixture(
+    directory: File,
+    task: String = "generateFixture",
+) = GradleRunner
+    .create()
+    .withProjectDir(directory)
+    .withPluginClasspath()
+    .withArguments(
+        buildList {
+            addAll(listOf(task, "--build-cache", "--configuration-cache", "--no-scan", "--no-watch-fs", "--max-workers=2"))
+            if (java.lang.Boolean.getBoolean("generatorFixture.offline")) add("--offline")
+        },
+    ).build()

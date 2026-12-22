@@ -1,0 +1,28 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Fixture", "version": "1"},
+  "tags": [{"name": "things", "description": "Things"}],
+  "webhooks": {},
+  "components": {"schemas": {}},
+  "paths": {
+    "/things": {
+      "patch": {
+        "operationId": "things/update",
+        "tags": ["things"],
+        "requestBody": {
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": ["object", "null"],
+                "properties": {"login": {"type": "string"}}
+              },
+              "archived": {"type": "boolean"}
+            }
+          }}}
+        },
+        "responses": {"204": {"description": "Updated"}}
+      }
+    }
+  }
+}
