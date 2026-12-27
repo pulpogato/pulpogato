@@ -1,6 +1,7 @@
 package io.github.pulpogato.common.cache;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -18,6 +19,7 @@ import java.time.Clock;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
@@ -126,6 +128,7 @@ class CachingClientHttpRequestInterceptorTest {
         private final HttpStatusCode statusCode;
         private final HttpHeaders headers;
         private final byte[] body;
+        private final AtomicBoolean closed = new AtomicBoolean();
 
         @Override
         public String getStatusText() {
@@ -134,7 +137,11 @@ class CachingClientHttpRequestInterceptorTest {
 
         @Override
         public void close() {
-            // no-op
+            closed.set(true);
+        }
+
+        boolean isClosed() {
+            return closed.get();
         }
 
         @Override
@@ -668,6 +675,46 @@ class CachingClientHttpRequestInterceptorTest {
             assertThat(result).isEqualTo(response);
             assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
             verify(cache, never()).put(any(), any());
+        }
+
+        @Test
+        @DisplayName("Malformed Content-Length is not cached and invalidates a stale entry")
+        void malformedContentLengthIsNotCached() throws Exception {
+            when(clock.millis()).thenReturn(CURRENT_TIME);
+            when(cacheKeyMapper.apply(any(HttpRequest.class))).thenReturn(CACHE_KEY);
+            when(cache.get(CACHE_KEY, CachedResponse.class))
+                    .thenReturn(new CachedResponse(RESPONSE_BODY, DEFAULT_HEADERS, "\"old\"", null, 0, CURRENT_TIME));
+            var headers = new HttpHeaders();
+            headers.set("Content-Length", "not-a-number");
+            headers.setETag("\"new\"");
+            var response = new TestClientHttpResponse(HttpStatus.OK, headers, RESPONSE_BODY);
+            when(execution.execute(any(), any())).thenReturn(response);
+
+            var result = interceptor.intercept(createGetRequest(), new byte[0], execution);
+
+            assertThat(result.getBody().readAllBytes()).isEqualTo(RESPONSE_BODY);
+            verify(cache, never()).put(any(), any());
+            verify(cache).evictIfPresent(CACHE_KEY);
+        }
+
+        @Test
+        @DisplayName("Closes malformed response if cache invalidation fails")
+        void malformedContentLengthEvictionFailureClosesResponse() throws Exception {
+            when(clock.millis()).thenReturn(CURRENT_TIME);
+            when(cacheKeyMapper.apply(any(HttpRequest.class))).thenReturn(CACHE_KEY);
+            when(cache.get(CACHE_KEY, CachedResponse.class))
+                    .thenReturn(new CachedResponse(RESPONSE_BODY, DEFAULT_HEADERS, "\"old\"", null, 0, CURRENT_TIME));
+            when(cache.evictIfPresent(CACHE_KEY)).thenThrow(new IllegalStateException("evict failed"));
+            var headers = new HttpHeaders();
+            headers.set("Content-Length", "not-a-number");
+            headers.setETag("\"new\"");
+            var response = new TestClientHttpResponse(HttpStatus.OK, headers, RESPONSE_BODY);
+            when(execution.execute(any(), any())).thenReturn(response);
+
+            assertThatThrownBy(() -> interceptor.intercept(createGetRequest(), new byte[0], execution))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("evict failed");
+            assertThat(response.isClosed()).isTrue();
         }
 
         @Test

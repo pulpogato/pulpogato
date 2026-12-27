@@ -152,7 +152,7 @@ public class StringOrInteger implements PulpogatoType {
      * Returns the string value if present, otherwise returns the string representation of the
      * integer value, or {@code null} if both are absent.
      */
-    public static class StringConverter implements Converter<StringOrInteger, @Nullable String> {
+    public static class StringConverter implements Converter<StringOrInteger, String> {
         @Override
         @Nullable
         // Converter.convert() isn't JSpecify-annotated, but Spring's own Javadoc allows a null return.

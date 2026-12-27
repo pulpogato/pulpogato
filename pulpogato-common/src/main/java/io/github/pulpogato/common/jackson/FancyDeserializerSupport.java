@@ -288,7 +288,7 @@ public class FancyDeserializerSupport<T> {
     /**
      * Sets fields on the return value according to the mode's semantics:
      * <ul>
-     *   <li>{@link Mode#ONE_OF}: exactly one field must match; throws if multiple match.</li>
+     *   <li>{@link Mode#ONE_OF}: the first successfully parsed field wins; ambiguity is logged.</li>
      *   <li>{@link Mode#ALL_OF}: every field must match; throws if any field fails.</li>
      *   <li>{@link Mode#ANY_OF}: sets every field that successfully deserializes.</li>
      * </ul>
@@ -307,7 +307,7 @@ public class FancyDeserializerSupport<T> {
     }
 
     /**
-     * Finds the single field whose type matches the JSON input and sets it on {@code returnValue}.
+     * Finds the first field whose type matches the JSON input and sets it on {@code returnValue}.
      * {@link Object} fields are treated as a catch-all wildcard: skipped during the strict-match
      * pass and used only when no more specific field matched. If more than one specific field
      * matches, the first match wins and the ambiguity is logged rather than thrown.

@@ -1,0 +1,10 @@
+adapter string
+scenario string
+stage int
+body string
+returnedBody string
+bodyLength int
+bodyComplete boolean
+cancelled boolean
+subscriptions int
+committed boolean

@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.OptionalLong;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.BiPredicate;
@@ -333,6 +334,13 @@ public class Paginate {
 
     private record PageResult<R>(long page, R response) {}
 
+    static OptionalLong nextPageNumber(long currentPage, long maxPages) {
+        if (currentPage >= maxPages) {
+            return OptionalLong.empty();
+        }
+        return OptionalLong.of(currentPage + 1);
+    }
+
     @RequiredArgsConstructor
     private static class PageStreamIterator<R> implements Iterator<R> {
         private final long maxPages;
@@ -364,12 +372,19 @@ public class Paginate {
             if (!hasNext()) {
                 throw new NoSuchElementException();
             }
-            var currentPage = page++;
+            var currentPage = page;
             var response = Objects.requireNonNull(nextResponse);
             nextResponse = null;
             nextLoaded = false;
             if (!hasNextPage.test(currentPage, response)) {
                 done = true;
+            } else {
+                var nextPage = nextPageNumber(currentPage, maxPages);
+                if (nextPage.isPresent()) {
+                    page = nextPage.getAsLong();
+                } else {
+                    done = true;
+                }
             }
             return response;
         }

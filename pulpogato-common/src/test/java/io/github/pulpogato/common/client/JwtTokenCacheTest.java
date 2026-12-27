@@ -75,8 +75,9 @@ class JwtTokenCacheTest {
         verify(jwtFactory).create(FIXED_INSTANT.minusSeconds(60), FIXED_INSTANT.plusSeconds(540));
     }
 
-    @Test
-    void refreshesTokenWhenWithinRefreshBufferOfExpiry() {
+    @ParameterizedTest
+    @ValueSource(longs = {510, 515})
+    void refreshesTokenWhenAtOrWithinRefreshBufferOfExpiry(long seconds) {
         var clock = new MutableClock(FIXED_INSTANT);
         when(jwtFactory.create(FIXED_INSTANT.minusSeconds(60), FIXED_INSTANT.plusSeconds(540)))
                 .thenReturn("token-1");
@@ -84,9 +85,8 @@ class JwtTokenCacheTest {
         var cache = new JwtTokenCache(jwtFactory, clock);
         assertThat(cache.getOrGenerateJwt()).isEqualTo("token-1");
 
-        // Advance to within the 30s refresh buffer of the 540s expiry.
-        clock.advanceBy(java.time.Duration.ofSeconds(515));
-        var refreshedAt = FIXED_INSTANT.plusSeconds(515);
+        clock.advanceBy(Duration.ofSeconds(seconds));
+        var refreshedAt = FIXED_INSTANT.plusSeconds(seconds);
         when(jwtFactory.create(refreshedAt.minusSeconds(60), refreshedAt.plusSeconds(540)))
                 .thenReturn("token-2");
 
@@ -106,6 +106,27 @@ class JwtTokenCacheTest {
         clock.advanceBy(java.time.Duration.ofSeconds(400));
 
         assertThat(cache.getOrGenerateJwt()).isEqualTo("token-1");
+    }
+
+    @Test
+    void refreshExpiryIsBasedOnTheAttemptTimeEvenIfSigningTakesTime() {
+        var clock = new MutableClock(FIXED_INSTANT);
+        when(jwtFactory.create(FIXED_INSTANT.minusSeconds(60), FIXED_INSTANT.plusSeconds(540)))
+                .thenReturn("token-1");
+        var cache = new JwtTokenCache(jwtFactory, clock);
+        assertThat(cache.getOrGenerateJwt()).isEqualTo("token-1");
+        clock.advanceBy(Duration.ofSeconds(510));
+
+        var refreshAttemptTime = clock.instant();
+        when(jwtFactory.create(refreshAttemptTime.minusSeconds(60), refreshAttemptTime.plusSeconds(540)))
+                .thenAnswer(invocation -> {
+                    clock.advanceBy(Duration.ofSeconds(5));
+                    return "token-2";
+                });
+
+        assertThat(cache.getOrGenerateJwt()).isEqualTo("token-2");
+        assertThat(cache.getOrGenerateJwt()).isEqualTo("token-2");
+        verify(jwtFactory).create(refreshAttemptTime.minusSeconds(60), refreshAttemptTime.plusSeconds(540));
     }
 
     @ParameterizedTest
@@ -171,5 +192,52 @@ class JwtTokenCacheTest {
             }
         }
         verify(jwtFactory).create(refreshTime.minusSeconds(60), refreshTime.plusSeconds(540));
+    }
+
+    @Test
+    void waitingCallerRetriesAfterRefreshOwnerFails() throws Exception {
+        var clock = new MutableClock(FIXED_INSTANT);
+        when(jwtFactory.create(FIXED_INSTANT.minusSeconds(60), FIXED_INSTANT.plusSeconds(540)))
+                .thenReturn("token-1");
+        var cache = new JwtTokenCache(jwtFactory, clock);
+        assertThat(cache.getOrGenerateJwt()).isEqualTo("token-1");
+        clock.advanceBy(Duration.ofSeconds(541));
+        var refreshTime = clock.instant();
+        var signingStarted = new CountDownLatch(1);
+        var finishSigning = new CountDownLatch(1);
+        when(jwtFactory.create(refreshTime.minusSeconds(60), refreshTime.plusSeconds(540)))
+                .thenAnswer(invocation -> {
+                    signingStarted.countDown();
+                    assertThat(finishSigning.await(5, TimeUnit.SECONDS)).isTrue();
+                    throw new IllegalStateException("Signing failed");
+                })
+                .thenReturn("token-2");
+
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var refreshOwner = executor.submit(cache::getOrGenerateJwt);
+            try {
+                assertThat(signingStarted.await(5, TimeUnit.SECONDS)).isTrue();
+                var waitingCaller = new FutureTask<>(cache::getOrGenerateJwt);
+                var waitingThread = Thread.ofPlatform().start(waitingCaller);
+                var deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+                while (!waitingCaller.isDone()
+                        && waitingThread.getState() != Thread.State.WAITING
+                        && System.nanoTime() < deadline) {
+                    Thread.onSpinWait();
+                }
+                assertThat(waitingThread.getState()).isEqualTo(Thread.State.WAITING);
+                assertThat(waitingThread.getStackTrace())
+                        .anySatisfy(frame ->
+                                assertThat(frame.getClassName()).isEqualTo("java.util.concurrent.locks.ReentrantLock"));
+                finishSigning.countDown();
+                assertThatThrownBy(() -> refreshOwner.get(5, TimeUnit.SECONDS))
+                        .hasCauseInstanceOf(IllegalStateException.class)
+                        .hasRootCauseMessage("Signing failed");
+                assertThat(waitingCaller.get(5, TimeUnit.SECONDS)).isEqualTo("token-2");
+            } finally {
+                finishSigning.countDown();
+            }
+        }
+        verify(jwtFactory, times(2)).create(refreshTime.minusSeconds(60), refreshTime.plusSeconds(540));
     }
 }

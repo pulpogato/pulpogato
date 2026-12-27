@@ -1,6 +1,7 @@
 package io.github.pulpogato.common.cache;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -14,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -660,6 +662,53 @@ class CachingExchangeFilterFunctionTest {
             assertThat(result).isNotNull();
             assertThat(result.statusCode()).isEqualTo(HttpStatus.OK);
             verify(cache, never()).put(any(), any());
+        }
+
+        @Test
+        @DisplayName("Malformed Content-Length is not cached and invalidates a stale entry")
+        void malformedContentLengthIsNotCached() {
+            when(clock.millis()).thenReturn(CURRENT_TIME);
+            when(cacheKeyMapper.apply(any(ClientRequest.class))).thenReturn(CACHE_KEY);
+            when(cache.get(CACHE_KEY, CachedResponse.class))
+                    .thenReturn(new CachedResponse(RESPONSE_BODY, DEFAULT_HEADERS, "\"old\"", null, 0, CURRENT_TIME));
+            var response = ClientResponse.create(HttpStatus.OK)
+                    .header("Content-Length", "not-a-number")
+                    .header("ETag", "\"new\"")
+                    .body(Flux.just(bufferFactory.wrap(RESPONSE_BODY)))
+                    .build();
+            when(exchangeFunction.exchange(any(ClientRequest.class))).thenReturn(Mono.just(response));
+
+            var result = consumeResponse(filter.filter(createGetRequest(), exchangeFunction));
+
+            assertThat(result.bodyToMono(byte[].class).block()).isEqualTo(RESPONSE_BODY);
+            verify(cache, never()).put(any(), any());
+            verify(cache).evictIfPresent(CACHE_KEY);
+        }
+
+        @Test
+        @DisplayName("Releases malformed response if cache invalidation fails")
+        void malformedContentLengthEvictionFailureReleasesResponse() {
+            var bodyReleased = new AtomicBoolean();
+            when(clock.millis()).thenReturn(CURRENT_TIME);
+            when(cacheKeyMapper.apply(any(ClientRequest.class))).thenReturn(CACHE_KEY);
+            when(cache.get(CACHE_KEY, CachedResponse.class))
+                    .thenReturn(new CachedResponse(RESPONSE_BODY, DEFAULT_HEADERS, "\"old\"", null, 0, CURRENT_TIME));
+            when(cache.evictIfPresent(CACHE_KEY)).thenThrow(new IllegalStateException("evict failed"));
+            var response = ClientResponse.create(HttpStatus.OK)
+                    .header("Content-Length", "not-a-number")
+                    .header("ETag", "\"new\"")
+                    .body(Flux.defer(() -> {
+                        bodyReleased.set(true);
+                        return Flux.empty();
+                    }))
+                    .build();
+            when(exchangeFunction.exchange(any(ClientRequest.class))).thenReturn(Mono.just(response));
+
+            assertThatThrownBy(() ->
+                            filter.filter(createGetRequest(), exchangeFunction).block())
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasMessage("evict failed");
+            assertThat(bodyReleased).isTrue();
         }
 
         @Test

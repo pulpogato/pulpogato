@@ -1,0 +1,7 @@
+mode string
+maxPages int
+fetched string[]
+consumed string[]
+items string[]
+terminal string
+trace string[]

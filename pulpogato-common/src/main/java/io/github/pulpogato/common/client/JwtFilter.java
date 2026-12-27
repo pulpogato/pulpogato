@@ -3,6 +3,7 @@ package io.github.pulpogato.common.client;
 import java.time.Clock;
 import lombok.Builder;
 import lombok.Getter;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.reactive.function.client.ClientRequest;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
@@ -50,7 +51,7 @@ public class JwtFilter implements ExchangeFilterFunction {
     public Mono<ClientResponse> filter(ClientRequest request, ExchangeFunction next) {
         var jwt = getTokenCache().getOrGenerateJwt();
         var newRequest = ClientRequest.from(request)
-                .header("Authorization", "Bearer " + jwt)
+                .headers(headers -> headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + jwt))
                 .build();
         return next.exchange(newRequest);
     }

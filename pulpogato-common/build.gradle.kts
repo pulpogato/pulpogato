@@ -12,7 +12,21 @@ plugins {
     alias(libs.plugins.errorprone)
     alias(libs.plugins.nullaway)
     alias(libs.plugins.roseau)
+    alias(libs.plugins.formal.tlaplus)
+    alias(libs.plugins.formal.alloy)
     id("io.github.pulpogato.build-support")
+}
+
+tlaplus {
+    repository()
+    bindingPackage.set("io.github.pulpogato.common.cache.conformance")
+    exportStates.set(true)
+}
+
+alloy {
+    repository()
+    requireExpectations.set(true)
+    exportStates.set(true)
 }
 
 val mockitoAgent = configurations.create("mockitoAgent")
@@ -79,6 +93,7 @@ dependencies {
     add(testSupport.name, libs.junitPlatformLauncher)
     add(testSupport.name, libs.mockito)
     add(testSupport.name, libs.mockitoJunitJupiter)
+    add(testSupport.name, "io.github.rahulsom:formal-verification-support:${libs.versions.formalGradle.get()}")
 
     testImplementation(libs.commonMicrometerCoreBaseline)
     testImplementation(libs.commonMicrometerObservationTestBaseline)
@@ -199,6 +214,22 @@ fun registerCompatibilityTest(
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         testClassesDirs = testSourceSet.output.classesDirs
         classpath = files(testSourceSet.output, mainOutput, stackRuntimeClasspath)
+        dependsOn("tlc")
+        inputs.dir(tlaplus.exportDirectory)
+        systemProperty(
+            "formal.tlaplus.exportDirectory",
+            tlaplus.exportDirectory
+                .get()
+                .asFile.absolutePath,
+        )
+        dependsOn("alloyCheck")
+        inputs.dir(alloy.exportDirectory)
+        systemProperty(
+            "formal.alloy.exportDirectory",
+            alloy.exportDirectory
+                .get()
+                .asFile.absolutePath,
+        )
         extensions.configure<JacocoTaskExtension> {
             isEnabled = false
         }
@@ -283,4 +314,6 @@ pitest {
     pitestVersion.set(libs.versions.pitest)
     mutators.set(setOf("ALL"))
     outputFormats.set(setOf("XML", "HTML", "CSV"))
+    // PIT workers do not receive the TLC export directory configured for Gradle Test tasks.
+    excludedTestClasses.set(listOf("*ConformanceTest"))
 }
