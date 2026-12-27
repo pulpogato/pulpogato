@@ -46,9 +46,9 @@ class SchemasBuilderTest {
         assertThat(readGenerated("WebhookThing"))
             .contains("@JsonTypeInfo(")
             .contains("include = JsonTypeInfo.As.EXISTING_PROPERTY")
-            .contains("property = \"action\"")
-            .contains("@JsonSubTypes.Type(value = WebhookThingCreated.class, name = \"created\")")
-            .contains("@JsonSubTypes.Type(value = WebhookThingDeleted.class, name = \"deleted\")")
+            .contains("""property = "action"""")
+            .contains("""@JsonSubTypes.Type(value = WebhookThingCreated.class, name = "created")""")
+            .contains("""@JsonSubTypes.Type(value = WebhookThingDeleted.class, name = "deleted")""")
     }
 
     @Test

@@ -17,7 +17,7 @@ class JsonSchemaTypeResolverTest {
         allowOtherFields: Boolean,
         nullable: Boolean,
     ) {
-        val nullableBranch = if (nullable) ", { \"type\": \"null\" }" else ""
+        val nullableBranch = if (nullable) """, { "type": "null" }""" else ""
         val parentType = if (nullable) """["object", "null"]""" else """"object""""
         val schema =
             """
@@ -63,7 +63,7 @@ class JsonSchemaTypeResolverTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = ["{\"type\":[\"null\"]}", "{\"anyOf\":[{\"required\":[\"run\"]},{\"type\":\"null\"}]}", "{\"type\":\"null\",\"required\":[\"extra\"]}"],
+        strings = ["""{"type":["null"]}""", """{"anyOf":[{"required":["run"]},{"type":"null"}]}""", """{"type":"null","required":["extra"]}"""],
     )
     fun `nullable validation alternatives preserve parent accessors`(alternative: String) {
         val ctx =
@@ -273,7 +273,7 @@ class JsonSchemaTypeResolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["true", "{\"type\":\"integer\"}", "unspecified"])
+    @ValueSource(strings = ["true", """{"type":"integer"}""", "unspecified"])
     fun `open objects retain the existing union path`(additionalProperties: String) {
         val additionalPropertiesDeclaration =
             if (additionalProperties == "unspecified") "" else """"additionalProperties": $additionalProperties,"""

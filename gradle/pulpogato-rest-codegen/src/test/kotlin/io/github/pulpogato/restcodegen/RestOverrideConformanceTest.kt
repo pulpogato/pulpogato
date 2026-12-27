@@ -170,21 +170,21 @@ class RestOverrideConformanceTest {
             }
 
             "PlainType" -> {
-                java.contains("String type").doesNotContain("USER(\"User\")")
+                java.contains("String type").doesNotContain("""USER("User")""")
             }
 
             "OldEnum" -> {
-                java.contains("USER(\"User\")", "BOT(\"Bot\")").doesNotContain("ENTERPRISE(\"enterprise\")")
+                java.contains("""USER("User")""", """BOT("Bot")""").doesNotContain("""ENTERPRISE("enterprise")""")
             }
 
             "NewEnum" -> {
                 java
                     .contains(
-                        "USER(\"User\")",
-                        "ENTERPRISE(\"enterprise\")",
-                        "NULL(\"null\")",
+                        """USER("User")""",
+                        """ENTERPRISE("enterprise")""",
+                        """NULL("null")""",
                         "#/components/schemas/thing/properties/owner/properties/type",
-                    ).doesNotContain("BOT(\"Bot\")")
+                    ).doesNotContain("""BOT("Bot")""")
             }
 
             else -> {

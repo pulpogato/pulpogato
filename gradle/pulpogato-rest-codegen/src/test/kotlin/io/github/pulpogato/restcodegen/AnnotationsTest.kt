@@ -29,7 +29,7 @@ class AnnotationsTest {
         val result = Annotations.jsonProperty("testProperty")
 
         assertThat(result.type().toString()).contains("JsonProperty")
-        assertThat(result.members()["value"].toString()).contains("\"testProperty\"")
+        assertThat(result.members()["value"].toString()).contains(""""testProperty"""")
     }
 
     @Test
@@ -37,7 +37,7 @@ class AnnotationsTest {
         val result = Annotations.suppressWarnings("unchecked")
 
         assertThat(result.type().toString()).contains("SuppressWarnings")
-        assertThat(result.members()["value"].toString()).contains("\"unchecked\"")
+        assertThat(result.members()["value"].toString()).contains(""""unchecked"""")
     }
 
     @Test
@@ -45,8 +45,8 @@ class AnnotationsTest {
         val result = Annotations.suppressWarnings("unchecked", "rawtypes")
 
         assertThat(result.type().toString()).contains("SuppressWarnings")
-        assertThat(result.members()["value"].toString()).contains("\"unchecked\"")
-        assertThat(result.members()["value"].toString()).contains("\"rawtypes\"")
+        assertThat(result.members()["value"].toString()).contains(""""unchecked"""")
+        assertThat(result.members()["value"].toString()).contains(""""rawtypes"""")
     }
 
     @Test
@@ -54,8 +54,8 @@ class AnnotationsTest {
         val result = Annotations.suppressWarnings(SonarRules.METHOD_NAMING, SonarRules.GENERIC_WILDCARD_RETURN)
 
         assertThat(result.type().toString()).contains("SuppressWarnings")
-        assertThat(result.members()["value"].toString()).contains("\"java:S100\"")
-        assertThat(result.members()["value"].toString()).contains("\"java:S1452\"")
+        assertThat(result.members()["value"].toString()).contains(""""java:S100"""")
+        assertThat(result.members()["value"].toString()).contains(""""java:S1452"""")
     }
 
     @Test
@@ -88,7 +88,7 @@ class AnnotationsTest {
 
         assertThat(result.type().toString()).contains("JsonFormat")
         assertThat(result.members()["shape"].toString()).contains("JsonFormat.Shape.STRING")
-        assertThat(result.members()["pattern"].toString()).contains("\"yyyy-MM-dd\"")
+        assertThat(result.members()["pattern"].toString()).contains(""""yyyy-MM-dd"""")
     }
 
     @Test
@@ -121,8 +121,8 @@ class AnnotationsTest {
 
         assertThat(result.type().toString()).contains("Generated")
         assertThat(result.members()).doesNotContainKey("ghVersion")
-        assertThat(result.members()["schemaRef"].toString()).contains("\"#/definitions/step\"")
-        assertThat(result.members()["sourceFile"].toString()).contains("\"github-workflow.json\"")
+        assertThat(result.members()["schemaRef"].toString()).contains(""""#/definitions/step"""")
+        assertThat(result.members()["sourceFile"].toString()).contains(""""github-workflow.json"""")
         assertThat(result.members()["codeRef"].toString()).contains("AnnotationsTest.kt:")
     }
 
@@ -151,7 +151,7 @@ class AnnotationsTest {
         val codeRef = result.members()["codeRef"].toString()
         assertThat(codeRef).contains("AnnotationsTest.kt:")
         assertThat(codeRef).doesNotContain("Annotations.kt")
-        assertThat(result.members()["sourceFile"].toString()).contains("\"other.json\"")
+        assertThat(result.members()["sourceFile"].toString()).contains(""""other.json"""")
     }
 
     // Mimics call sites (e.g. TestBuilder) that generate the annotation from inside a helper
