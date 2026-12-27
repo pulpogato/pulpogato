@@ -41,7 +41,7 @@ class MarkdownHelperTest {
         val markdown = "This is a [link](https://example.com)."
         val result = MarkdownHelper.mdToHtml(markdown)
 
-        assertThat(result).contains("<a href=\"https://example.com\">link</a>")
+        assertThat(result).contains("""<a href="https://example.com">link</a>""")
     }
 
     @Test
@@ -49,7 +49,7 @@ class MarkdownHelperTest {
         val markdown = "```java\nSystem.out.println(\"Hello\");\n```"
         val result = MarkdownHelper.mdToHtml(markdown)
 
-        assertThat(result).contains("<pre><code class=\"language-java\">")
+        assertThat(result).contains("""<pre><code class="language-java">""")
         // The quotes might be escaped differently in the output
         assertThat(result).contains("System.out.println")
         assertThat(result).contains("Hello")
@@ -99,7 +99,7 @@ class MarkdownHelperTest {
         val result = MarkdownHelper.mdToHtml(markdown)
 
         assertThat(result).contains("Text with")
-        assertThat(result).contains("<a href=\"https://example.com\">a link</a>")
+        assertThat(result).contains("""<a href="https://example.com">a link</a>""")
         assertThat(result).contains("in the middle.")
     }
 

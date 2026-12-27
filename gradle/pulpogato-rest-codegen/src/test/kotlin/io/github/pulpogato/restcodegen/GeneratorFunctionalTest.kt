@@ -22,7 +22,7 @@ class GeneratorFunctionalTest {
             val schema = File(directory, "schema.json")
             schema.writeText(
                 schema.readText().replace(
-                    "\"name\":{\"type\":\"string\"}",
+                    """"name":{"type":"string"}""",
                     """"owner":{"type":"object","properties":{"login":{"type":"string"}}}""",
                 ),
             )
@@ -45,7 +45,7 @@ class GeneratorFunctionalTest {
         )
 
         assertThat(runGeneratorFixture(directory).task(":generateFixture")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
-        assertThat(generated.readText()).contains("ENTERPRISE(\"enterprise\")", "USER(\"User\")", "NULL(\"null\")")
+        assertThat(generated.readText()).contains("""ENTERPRISE("enterprise")""", """USER("User")""", """NULL("null")""")
     }
 
     @Test
@@ -54,7 +54,7 @@ class GeneratorFunctionalTest {
         val schema = File(directory, "schema.json")
         schema.writeText(
             schema.readText().replace(
-                "\"name\":{\"type\":\"string\"}",
+                """"name":{"type":"string"}""",
                 """"owner":{"type":"object","properties":{"login":{"type":"string"}}}""",
             ),
         )
@@ -67,7 +67,7 @@ class GeneratorFunctionalTest {
 
         assertThat(runGeneratorFixture(directory).task(":generateFixture")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
         assertThat(File(directory, "build/main/com/example/rest/schemas/Thing.java").readText())
-            .contains("sourceFile = \"a-id.schema.json\"", "schemaRef = \"#/components/schemas/thing/properties/owner/properties/id\"")
+            .contains("""sourceFile = "a-id.schema.json"""", """schemaRef = "#/components/schemas/thing/properties/owner/properties/id"""")
     }
 
     @Test
@@ -76,7 +76,7 @@ class GeneratorFunctionalTest {
         val schema = File(directory, "schema.json")
         schema.writeText(
             schema.readText().replace(
-                "\"name\":{\"type\":\"string\"}",
+                """"name":{"type":"string"}""",
                 """"owner":{"type":"object","properties":{"login":{"type":"string"},"type":{"type":"string","enum":["Organization","Bot","User"]}}}""",
             ),
         )
@@ -89,7 +89,7 @@ class GeneratorFunctionalTest {
 
         assertThat(runGeneratorFixture(directory).task(":generateFixture")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)
         val generated = File(directory, "build/main/com/example/rest/schemas/Thing.java").readText()
-        assertThat(generated).contains("ENTERPRISE(\"enterprise\")", "ORGANIZATION(\"Organization\")", "BOT(\"Bot\")", "USER(\"User\")")
+        assertThat(generated).contains("""ENTERPRISE("enterprise")""", """ORGANIZATION("Organization")""", """BOT("Bot")""", """USER("User")""")
         assertThat(generated).contains("String login")
     }
 
@@ -110,7 +110,7 @@ class GeneratorFunctionalTest {
                 .map { File(directory, it).apply { writeText("stale") } }
         val schema = File(directory, "schema.json")
         val originalSchema = schema.readText()
-        val updatedSchema = originalSchema.replace("\"name\":{\"type\":\"string\"}", "\"renamed\":{\"type\":\"string\"}")
+        val updatedSchema = originalSchema.replace(""""name":{"type":"string"}""", """"renamed":{"type":"string"}""")
         assertThat(updatedSchema).isNotEqualTo(originalSchema)
         schema.writeText(updatedSchema)
         assertThat(runGeneratorFixture(directory).task(":generateFixture")!!.outcome).isEqualTo(TaskOutcome.SUCCESS)

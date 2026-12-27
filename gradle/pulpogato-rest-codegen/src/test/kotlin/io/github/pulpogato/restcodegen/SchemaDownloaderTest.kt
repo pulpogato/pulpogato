@@ -35,7 +35,7 @@ class SchemaDownloaderTest {
             if (attempt < 3) {
                 exchange.sendResponseHeaders(status, -1)
             } else {
-                val body = "{\"openapi\":\"3.0.0\"}".toByteArray()
+                val body = """{"openapi":"3.0.0"}""".toByteArray()
                 exchange.sendResponseHeaders(200, body.size.toLong())
                 exchange.responseBody.write(body)
             }
@@ -43,7 +43,7 @@ class SchemaDownloaderTest {
 
         val bytes = SchemaDownloader(retryDelayMillis = 0).download(url)
 
-        assertThat(bytes.toString(Charsets.UTF_8)).isEqualTo("{\"openapi\":\"3.0.0\"}")
+        assertThat(bytes.toString(Charsets.UTF_8)).isEqualTo("""{"openapi":"3.0.0"}""")
         assertThat(requests.get()).isEqualTo(3)
     }
 
