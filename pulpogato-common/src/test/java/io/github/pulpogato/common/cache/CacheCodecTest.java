@@ -9,6 +9,7 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -38,14 +39,14 @@ class CacheCodecTest {
                 .codecs(codecs -> codecs.customCodecs()
                         .register(new AbstractDataBufferDecoder<Payload>(MediaType.APPLICATION_JSON) {
                             @Override
-                            public boolean canDecode(ResolvableType type, MimeType mimeType) {
+                            public boolean canDecode(@NonNull ResolvableType type, MimeType mimeType) {
                                 return type.toClass() == Payload.class;
                             }
 
                             @Override
                             public Payload decode(
-                                    DataBuffer buffer,
-                                    ResolvableType type,
+                                    @NonNull DataBuffer buffer,
+                                    @NonNull ResolvableType type,
                                     MimeType mimeType,
                                     Map<String, Object> hints) {
                                 DataBufferUtils.release(buffer);

@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -96,6 +97,7 @@ class BlockingStreamingCacheTest {
         private final Map<String, Object> attributes = Map.of();
 
         @Override
+        @NonNull
         public URI getURI() {
             return URI.create("https://api.github.com/resource");
         }

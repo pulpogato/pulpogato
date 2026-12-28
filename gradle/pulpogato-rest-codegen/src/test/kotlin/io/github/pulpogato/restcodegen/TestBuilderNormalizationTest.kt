@@ -48,7 +48,7 @@ class TestBuilderNormalizationTest {
         val api = OpenAPI()
         if (hasComponents) api.components(Components())
         val example = mapOf($$"$ref" to "#/components/examples/missing")
-        assertThat(generatedJson(api, example)).isEqualTo(mapper.valueToTree<JsonNode>(example))
+        assertThat(generatedJson(api, example)).isEqualTo(mapper.valueToTree(example))
     }
 
     private fun generatedJson(

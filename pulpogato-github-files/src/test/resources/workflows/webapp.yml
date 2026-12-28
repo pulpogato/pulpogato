@@ -40,7 +40,7 @@ jobs:
       - name: Generate SHAs
         # Save/output our common SHAs for reference throughout the pipeline
         # - headSha: This is the HEAD level SHA on the PR itself
-        # - rebasedSha: This is the automatically generated SHA from Github of the HEAD SHA on top of the target branch
+        # - rebasedSha: This is the automatically generated SHA from GitHub of the HEAD SHA on top of the target branch
         # - shortRebasedSha: Same thing as `rebasedSha` except a shorter form
         # - batchGuid: Unique UUID utilized by e2e-runner to identify the test run
         # - rebasedShaBaseSha: the base commit rebasedSha is based on (sometimes different from github.event.pull_request.base.sha)

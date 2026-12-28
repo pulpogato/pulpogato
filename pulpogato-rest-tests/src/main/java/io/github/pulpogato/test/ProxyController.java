@@ -19,6 +19,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -185,7 +186,7 @@ public class ProxyController {
             request.body(entity.getBody());
         }
         return request.retrieve()
-                .onStatus(status -> status.is4xxClientError(), (ignoredRequest, ignoredResponse) -> {})
+                .onStatus(HttpStatusCode::is4xxClientError, (ignoredRequest, ignoredResponse) -> {})
                 .toEntity(byte[].class);
     }
 

@@ -17,6 +17,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -109,12 +110,12 @@ class CacheResponseInvalidationTest {
         var deferred = new ArrayList<Runnable>();
         var cache = new ConcurrentMapCache("transaction") {
             @Override
-            public void put(Object key, Object value) {
+            public void put(@NonNull Object key, Object value) {
                 deferred.add(() -> super.put(key, value));
             }
 
             @Override
-            public void evict(Object key) {
+            public void evict(@NonNull Object key) {
                 deferred.add(() -> super.evict(key));
             }
         };
@@ -176,7 +177,7 @@ class CacheResponseInvalidationTest {
         var closed = new AtomicInteger();
         var cache = new ConcurrentMapCache("failures") {
             @Override
-            public boolean evictIfPresent(Object key) {
+            public boolean evictIfPresent(@NonNull Object key) {
                 if (failEviction) throw failure;
                 return super.evictIfPresent(key);
             }
@@ -273,6 +274,7 @@ class CacheResponseInvalidationTest {
         private final Map<String, Object> attributes = Map.of();
 
         @Override
+        @NonNull
         public URI getURI() {
             return URI_VALUE;
         }

@@ -53,7 +53,7 @@ class ProxyControllerTest {
             assertThat(patchBody.get()).isEqualTo("patch body");
 
             var redirectResponse = controller.getLiveResponseBytes(
-                    HttpMethod.GET, URI.create(baseUri + "/redirect"), new HttpEntity<String>(new HttpHeaders()));
+                    HttpMethod.GET, URI.create(baseUri + "/redirect"), new HttpEntity<>(new HttpHeaders()));
             assertThat(redirectResponse.getStatusCode()).isEqualTo(HttpStatus.FOUND);
             assertThat(redirectResponse.getHeaders().getLocation()).isEqualTo(URI.create("/target"));
             assertThat(redirectTargetRequests.get()).isZero();
@@ -102,7 +102,7 @@ class ProxyControllerTest {
                         .header(HttpHeaders.LOCATION, "/new")
                         .body(bytes));
 
-        var response = controller.getLiveResponseBytes(HttpMethod.GET, uri, new HttpEntity<String>(new HttpHeaders()));
+        var response = controller.getLiveResponseBytes(HttpMethod.GET, uri, new HttpEntity<>(new HttpHeaders()));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FOUND);
         assertThat(response.getHeaders().getLocation()).isEqualTo(URI.create("/new"));
