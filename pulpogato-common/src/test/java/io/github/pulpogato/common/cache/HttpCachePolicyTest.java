@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -79,18 +80,22 @@ class HttpCachePolicyTest {
                 var request = new HttpRequest() {
                     private final HttpHeaders headers = new HttpHeaders();
 
+                    @NonNull
                     public HttpMethod getMethod() {
                         return HttpMethod.GET;
                     }
 
+                    @NonNull
                     public URI getURI() {
                         return URI_VALUE;
                     }
 
+                    @NonNull
                     public HttpHeaders getHeaders() {
                         return headers;
                     }
 
+                    @NonNull
                     public Map<String, Object> getAttributes() {
                         return new HashMap<>();
                     }
@@ -109,16 +114,19 @@ class HttpCachePolicyTest {
 
     private static ClientHttpResponse response(String control, String expires) {
         return new ClientHttpResponse() {
+            @NonNull
             public HttpStatus getStatusCode() {
                 return HttpStatus.OK;
             }
 
+            @NonNull
             public String getStatusText() {
                 return "OK";
             }
 
             public void close() {}
 
+            @NonNull
             public HttpHeaders getHeaders() {
                 var headers = new HttpHeaders();
                 headers.setETag("\"v1\"");
@@ -127,6 +135,7 @@ class HttpCachePolicyTest {
                 return headers;
             }
 
+            @NonNull
             public ByteArrayInputStream getBody() {
                 return new ByteArrayInputStream("body".getBytes());
             }

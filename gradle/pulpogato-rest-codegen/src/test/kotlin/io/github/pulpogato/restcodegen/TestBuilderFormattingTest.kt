@@ -1,7 +1,6 @@
 package io.github.pulpogato.restcodegen
 
 import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.palantir.javapoet.ClassName
 import io.swagger.v3.oas.models.Components
@@ -30,7 +29,7 @@ class TestBuilderFormattingTest {
     ) {
         val code = generate(example)
         val json = code.substringAfter("\"\"\"\n").substringBefore("\"\"\"").replace("\\\\", "\\")
-        assertThat(mapper.readTree(json)).isEqualTo(mapper.valueToTree<JsonNode>(expected))
+        assertThat(mapper.readTree(json)).isEqualTo(mapper.valueToTree(expected))
         assertThat(resources.listFiles()).isEmpty()
     }
 
@@ -39,7 +38,7 @@ class TestBuilderFormattingTest {
         val expected = mapOf("message" to "x".repeat(60_001))
         val code = generate(expected)
         val fixture = resources.listFiles()!!.single()
-        assertThat(mapper.readTree(fixture)).isEqualTo(mapper.valueToTree<JsonNode>(expected))
+        assertThat(mapper.readTree(fixture)).isEqualTo(mapper.valueToTree(expected))
         assertThat(code).contains(fixture.name, "tools.jackson.core.type.TypeReference", "com.fasterxml.jackson.core.type.TypeReference", "softly.assertAll()")
         assertThat(code).doesNotContain("x".repeat(1000))
     }

@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import lombok.Getter;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -115,6 +116,7 @@ class CredentialIsolationTest {
         private final Map<String, Object> attributes = Map.of();
 
         @Override
+        @NonNull
         public URI getURI() {
             return uri;
         }

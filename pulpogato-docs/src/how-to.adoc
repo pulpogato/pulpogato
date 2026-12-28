@@ -136,7 +136,7 @@ include::../../pulpogato-rest-fpt/src/test/java/io/github/pulpogato/rest/api/res
 ----
 
 The stream fetches pages as it is consumed, starting at page 1.
-It stops when the `Link` header has no `rel="next"` entry or it reaches the 25-page limit.
+It stops when the `Link` header has no `rel="next"` entry, or it reaches the 25-page limit.
 If the limit is reached first, the result contains only the branches from those pages.
 For blocking `WebClient`, use the same helper with `io.github.pulpogato.rest.api.RestClients`.
 
@@ -414,7 +414,7 @@ include::../../pulpogato-common/src/test/java/io/github/pulpogato/common/Documen
 
 The cache builders default to `ObservationRegistry.NOOP`.
 A meter-backed observation registry makes `pulpogato.cache.get` and `pulpogato.cache.put` available as timers, whose counts can be used to calculate hit and revalidation ratios.
-Spring Boot applications can instead inject the auto-configured `ObservationRegistry` to integrate with both metrics and tracing.
+Spring Boot applications can instead inject the autoconfigured `ObservationRegistry` to integrate with both metrics and tracing.
 Cache size, entry, and eviction metrics depend on the configured Spring `Cache` provider and should be registered through that provider's Micrometer binder.
 
 ==== Advanced Caching Options

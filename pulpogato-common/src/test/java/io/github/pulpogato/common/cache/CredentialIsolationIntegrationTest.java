@@ -14,6 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -122,11 +123,13 @@ class CredentialIsolationIntegrationTest {
         private final OutputStream body = OutputStream.nullOutputStream();
 
         @Override
+        @NonNull
         public URI getURI() {
             return uri;
         }
 
         @Override
+        @NonNull
         public ClientHttpResponse execute() {
             exchanges.incrementAndGet();
             return new Response(identity(headers));

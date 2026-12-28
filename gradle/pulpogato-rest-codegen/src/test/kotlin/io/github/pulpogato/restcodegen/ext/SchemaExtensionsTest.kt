@@ -57,11 +57,11 @@ class SchemaExtensionsTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("singleOrArrayCases")
     fun `isSingleOrArray detects a string-or-array-of-string oneOf`(
-        @Suppress("UNUSED_PARAMETER") description: String,
+        description: String,
         oneOf: List<Schema<Any>>,
         expected: Boolean,
     ) {
-        assertThat(isSingleOrArray(oneOf, "string")).isEqualTo(expected)
+        assertThat(isSingleOrArray(oneOf, "string")).`as`(description).isEqualTo(expected)
     }
 
     @Test
