@@ -1,0 +1,13 @@
+scenario string
+initialMethod string
+method string
+phase string
+hops int
+requestMethods string[]
+requestUris string[]
+requestBodies string[]
+requestBodyHeaders string[]
+responseStatuses string[]
+responseLocations string[]
+responseTargets string[]
+released string[]

@@ -1,0 +1,4 @@
+input left RequestCase
+input right RequestCase
+output sameKey sameKey
+output allowedShare allowedShare

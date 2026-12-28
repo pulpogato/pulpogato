@@ -1,0 +1,13 @@
+initial string
+force boolean
+first string
+second string
+stage int
+body string
+length int
+metadata string
+fresh boolean
+served string
+status int
+network boolean
+conditional boolean

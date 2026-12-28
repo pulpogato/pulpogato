@@ -1,0 +1,8 @@
+now int
+cachePair string
+lockOwner string
+callerStates string[]
+observations string[]
+observationTimes string[]
+failurePair string
+trace string[]

@@ -134,7 +134,15 @@ class HttpCacheEngine {
     }
 
     void evict(String cacheKey, String uri, @Nullable Observation parent) {
-        recordPut(cacheKey, uri, CACHE_INVALIDATED, () -> cache.evict(cacheKey), parent);
+        recordPut(
+                cacheKey,
+                uri,
+                CACHE_INVALIDATED,
+                () -> {
+                    cache.evictIfPresent(cacheKey);
+                    cache.evict(cacheKey);
+                },
+                parent);
     }
 
     void invalidateUncacheable(
@@ -166,7 +174,7 @@ class HttpCacheEngine {
                     getFirst(headers, ETAG),
                     getFirst(headers, LAST_MODIFIED),
                     parseMaxAge(control),
-                    length == null ? -1 : Long.parseLong(length));
+                    parseContentLength(length));
             if (reason != null) recordSkip(cacheKey, uri, reason, parent);
         }
     }
@@ -323,6 +331,18 @@ class HttpCacheEngine {
             }
         }
         return -1;
+    }
+
+    static long parseContentLength(@Nullable String contentLength) {
+        if (contentLength == null) {
+            return -1;
+        }
+        try {
+            var parsed = Long.parseLong(contentLength.trim());
+            return parsed >= 0 ? parsed : -1;
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
     }
 
     private static String serverAddress(String uri) {

@@ -1,0 +1,3 @@
+input scenario DecisionCase
+output strictChoice strictChoice
+output lenientChoice lenientChoice

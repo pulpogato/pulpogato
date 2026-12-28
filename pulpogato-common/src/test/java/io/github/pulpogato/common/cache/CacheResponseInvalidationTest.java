@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.cache.concurrent.ConcurrentMapCache;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpHeaders;
@@ -116,6 +118,7 @@ class CacheResponseInvalidationTest {
                 deferred.add(() -> super.evict(key));
             }
         };
+        cache.getNativeCache().put("key", new CachedResponse(new byte[0], Map.of(), "\"v1\"", null, 0, 0));
         cache.put("key", "queued representation");
         exchange(
                 reactive,
@@ -131,6 +134,37 @@ class CacheResponseInvalidationTest {
         assertThat(cache.get("key")).isNull();
         deferred.forEach(Runnable::run);
         assertThat(cache.get("key")).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void notModifiedNoStoreEvictionFailureClosesThe304(boolean reactive) throws Exception {
+        var failure = new IllegalStateException("cache eviction failed");
+        var closed = new AtomicInteger();
+        var cache = new ConcurrentMapCache("not-modified-failure") {
+            @Override
+            public boolean evictIfPresent(Object key) {
+                throw failure;
+            }
+        };
+        cache.put(
+                "key",
+                new CachedResponse(
+                        new byte[] {1}, Map.of("Cache-Control", List.of("max-age=60")), "\"v1\"", null, 60, 0));
+
+        assertThatThrownBy(() -> exchange(
+                        reactive,
+                        "GET",
+                        false,
+                        cache,
+                        ObservationRegistry.NOOP,
+                        headers -> "key",
+                        304,
+                        closed,
+                        null,
+                        "no-store"))
+                .isSameAs(failure);
+        assertThat(closed).hasValue(1);
     }
 
     @ParameterizedTest

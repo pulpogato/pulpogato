@@ -208,8 +208,20 @@ public class CachingClientHttpRequestInterceptor implements ClientHttpRequestInt
         // On 304 the stored representation is still valid: refresh its freshness and merge the
         // updated header fields (RFC 9111 4.3.4), then serve the cached body.
         if (response.getStatusCode().value() == 304 && cached != null) {
-            var refreshed =
-                    getEngine().refreshFromNotModified(cacheKey, uri, cached, toMap(response.getHeaders()), parent);
+            CachedResponse refreshed;
+            try {
+                refreshed =
+                        getEngine().refreshFromNotModified(cacheKey, uri, cached, toMap(response.getHeaders()), parent);
+            } catch (RuntimeException | Error failure) {
+                try {
+                    response.close();
+                } catch (Throwable cleanupFailure) {
+                    if (cleanupFailure != failure) {
+                        failure.addSuppressed(cleanupFailure);
+                    }
+                }
+                throw failure;
+            }
             response.close();
             return new BufferedClientHttpResponse(
                     HttpStatus.OK,
@@ -243,7 +255,26 @@ public class CachingClientHttpRequestInterceptor implements ClientHttpRequestInt
         var maxAge = HttpCacheEngine.parseMaxAge(cacheControl);
 
         // Only cache if there are caching headers, and the (known) length is within the limit
-        var skipReason = getEngine().skipReason(etag, lastModified, maxAge, headers.getContentLength());
+        long contentLength;
+        try {
+            contentLength = headers.getContentLength();
+        } catch (NumberFormatException ignored) {
+            try {
+                getEngine().recordSkip(cacheKey, uri, HttpCacheEngine.SKIP_CONTENT_LENGTH, parent);
+                if (wasCached) {
+                    getEngine().evict(cacheKey, uri, parent);
+                }
+            } catch (RuntimeException | Error failure) {
+                try {
+                    response.close();
+                } catch (Throwable cleanupFailure) {
+                    if (cleanupFailure != failure) failure.addSuppressed(cleanupFailure);
+                }
+                throw failure;
+            }
+            return response;
+        }
+        var skipReason = getEngine().skipReason(etag, lastModified, maxAge, contentLength);
         if (skipReason != null) {
             getEngine().recordSkip(cacheKey, uri, skipReason, parent);
             return response;

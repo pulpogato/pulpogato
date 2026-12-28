@@ -14,8 +14,9 @@ import org.jspecify.annotations.Nullable;
 @Getter
 @Builder
 public class CacheKeyData {
-    // Legacy entries did not retain response status and may contain partial representations.
-    private final int representationVersion = 2;
+    // Bump when key fields change so persisted hashes from older representations are not reused.
+    private final int representationVersion = 3;
+    private final String scheme;
     private final String method;
     private final String host;
     private final @Nullable Integer port;

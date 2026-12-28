@@ -1,11 +1,12 @@
 package io.github.pulpogato.common.cache;
 
+import java.util.Locale;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
 
 /**
  * Default implementation of {@link HttpRequestCacheKeyMapper} that generates a cache key
- * from the HTTP method, host, path, query parameters, {@code Accept} and
+ * from the URI scheme, HTTP method, host, path, query parameters, {@code Accept} and
  * {@code Content-Type} headers, and a fingerprint of the Authorization header.
  * Tokens with different permissions must not share cached responses, even when their JWT subjects match.
  *
@@ -43,6 +44,7 @@ public class DefaultHttpRequestCacheKeyMapper implements HttpRequestCacheKeyMapp
         final var port = url.getPort() != -1 ? url.getPort() : null;
 
         final var data = CacheKeyData.builder()
+                .scheme(url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT))
                 .method(request.getMethod().name())
                 .host(host)
                 .port(port)

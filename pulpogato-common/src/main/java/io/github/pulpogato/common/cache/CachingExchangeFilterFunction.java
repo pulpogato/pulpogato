@@ -228,21 +228,34 @@ public class CachingExchangeFilterFunction implements ExchangeFilterFunction {
             // On 304 the stored representation is still valid: refresh its freshness and merge the
             // updated header fields (RFC 9111 4.3.4), then serve the cached body.
             if (response.statusCode().value() == 304 && cached != null) {
-                var refreshed = getEngine()
-                        .refreshFromNotModified(
-                                cacheKey,
-                                request.url().toString(),
-                                cached,
-                                toMap(response.headers().asHttpHeaders()),
-                                parent);
-                return response.releaseBody()
-                        .then(Mono.just(ClientResponse.create(HttpStatus.OK, exchangeStrategies)
-                                .cookies(cookies -> cookies.addAll(response.cookies()))
-                                .request(response.request())
-                                .headers(h -> h.putAll(refreshed.getHeaders()))
-                                .header(HttpCacheEngine.CACHE_HEADER_NAME, HttpCacheEngine.CACHE_REVALIDATED)
-                                .body(Flux.just(bufferFactory.wrap(refreshed.getBody())))
-                                .build()));
+                return Mono.defer(() -> {
+                    try {
+                        var refreshed = getEngine()
+                                .refreshFromNotModified(
+                                        cacheKey,
+                                        request.url().toString(),
+                                        cached,
+                                        toMap(response.headers().asHttpHeaders()),
+                                        parent);
+                        return response.releaseBody()
+                                .then(Mono.just(ClientResponse.create(HttpStatus.OK, exchangeStrategies)
+                                        .cookies(cookies -> cookies.addAll(response.cookies()))
+                                        .request(response.request())
+                                        .headers(h -> h.putAll(refreshed.getHeaders()))
+                                        .header(HttpCacheEngine.CACHE_HEADER_NAME, HttpCacheEngine.CACHE_REVALIDATED)
+                                        .body(Flux.just(bufferFactory.wrap(refreshed.getBody())))
+                                        .build()));
+                    } catch (Throwable failure) {
+                        return Mono.defer(response::releaseBody)
+                                .onErrorResume(cleanupFailure -> {
+                                    if (cleanupFailure != failure) {
+                                        failure.addSuppressed(cleanupFailure);
+                                    }
+                                    return Mono.empty();
+                                })
+                                .then(Mono.error(failure));
+                    }
+                });
             }
 
             // Cache the response if it has caching headers
@@ -274,7 +287,25 @@ public class CachingExchangeFilterFunction implements ExchangeFilterFunction {
         var uri = request.url().toString();
 
         // Only cache if there are caching headers, and the (known) length is within the limit
-        var skipReason = getEngine().skipReason(etag, lastModified, maxAge, headers.getContentLength());
+        long contentLength;
+        try {
+            contentLength = headers.getContentLength();
+        } catch (NumberFormatException ignored) {
+            return Mono.fromCallable(() -> {
+                        getEngine().recordSkip(cacheKey, uri, HttpCacheEngine.SKIP_CONTENT_LENGTH, parent);
+                        if (wasCached) {
+                            getEngine().evict(cacheKey, uri, parent);
+                        }
+                        return response;
+                    })
+                    .onErrorResume(failure -> Mono.defer(response::releaseBody)
+                            .onErrorResume(cleanupFailure -> {
+                                if (cleanupFailure != failure) failure.addSuppressed(cleanupFailure);
+                                return Mono.empty();
+                            })
+                            .then(Mono.error(failure)));
+        }
+        var skipReason = getEngine().skipReason(etag, lastModified, maxAge, contentLength);
         if (skipReason != null) {
             getEngine().recordSkip(cacheKey, uri, skipReason, parent);
             return Mono.just(response);

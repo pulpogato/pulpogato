@@ -57,6 +57,22 @@ class JwtFilterTest {
     }
 
     @Test
+    void replacesExistingAuthorizationHeader() {
+        when(jwtFactory.create(any(), any())).thenReturn("test-jwt-token");
+        var filter = JwtFilter.builder().jwtFactory(jwtFactory).build();
+        var request = ClientRequest.create(HttpMethod.GET, URI.create("https://api.github.com"))
+                .header("Authorization", "token personal-access-token")
+                .build();
+        when(exchangeFunction.exchange(any(ClientRequest.class))).thenReturn(Mono.just(mockResponse));
+
+        filter.filter(request, exchangeFunction).block();
+
+        var captor = ArgumentCaptor.forClass(ClientRequest.class);
+        verify(exchangeFunction).exchange(captor.capture());
+        assertThat(captor.getValue().headers().get("Authorization")).containsExactly("Bearer test-jwt-token");
+    }
+
+    @Test
     void callsFactoryWithCorrectTimestamps() {
         var fixedInstant = Instant.parse("2024-01-01T12:00:00Z");
         var fixedClock = Clock.fixed(fixedInstant, ZoneId.of("UTC"));

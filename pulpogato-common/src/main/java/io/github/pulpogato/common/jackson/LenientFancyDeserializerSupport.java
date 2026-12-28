@@ -64,13 +64,19 @@ public class LenientFancyDeserializerSupport<T> extends FancyDeserializerSupport
             return;
         }
 
-        var sortedCandidates = orderOneOfCandidatesByRecognizedKeys(map);
+        var sortedCandidates = orderOneOfCandidatesByRecognizedKeys(map).stream()
+                .filter(pair -> pair.type() != Object.class)
+                .toList();
         for (var pair : sortedCandidates) {
             final boolean successful = setOneOfFieldWithUnknownKeyFallback(pair, map, mapAsString, returnValue);
             if (successful) {
                 return;
             }
         }
+        getFields().stream()
+                .filter(pair -> pair.type() == Object.class)
+                .findFirst()
+                .ifPresent(objectFallback -> setField(objectFallback, mapAsString, returnValue));
     }
 
     private List<? extends SettableField<T, ?>> orderOneOfCandidatesByRecognizedKeys(Map<?, ?> inputMap) {

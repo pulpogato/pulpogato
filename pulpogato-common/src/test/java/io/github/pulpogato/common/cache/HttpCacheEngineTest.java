@@ -2,6 +2,7 @@ package io.github.pulpogato.common.cache;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -82,6 +83,7 @@ class HttpCacheEngineTest {
             var refreshed =
                     engine(false).refreshFromNotModified(CACHE_KEY, URI, cached, Map.of("cache-control", values), null);
 
+            verify(cache).evictIfPresent(CACHE_KEY);
             verify(cache).evict(CACHE_KEY);
             assertThat(refreshed.getBody()).containsExactly((byte) 1);
             assertThat(refreshed.isExpired(CURRENT_TIME)).isTrue();
@@ -174,6 +176,18 @@ class HttpCacheEngineTest {
         }
     }
 
+    @Test
+    void malformedContentLengthDoesNotBreakInvalidation() {
+        var headers = Map.of(
+                "ETag", List.of("\"etag\""),
+                "Content-Length", List.of("not-a-number"));
+
+        engine(false).invalidateUncacheable(CACHE_KEY, URI, headers, false, true, null);
+
+        verify(cache, never()).evictIfPresent(CACHE_KEY);
+        verify(cache, never()).evict(CACHE_KEY);
+    }
+
     @Nested
     @DisplayName("metrics")
     class MetricsTests {
@@ -248,6 +262,22 @@ class HttpCacheEngineTest {
         void returnsMinusOneWhenMissing() {
             assertThat(HttpCacheEngine.parseMaxAge("no-cache")).isEqualTo(-1);
             assertThat(HttpCacheEngine.parseMaxAge(null)).isEqualTo(-1);
+        }
+    }
+
+    @Nested
+    @DisplayName("parseContentLength")
+    class ParseContentLengthTests {
+
+        @ParameterizedTest
+        @CsvSource({"'1024', 1024", "' 1024 ', 1024", "'-1', -1", "'not-a-number', -1", "'', -1"})
+        void parsesOnlyValidNonNegativeLengths(String value, long expected) {
+            assertThat(HttpCacheEngine.parseContentLength(value)).isEqualTo(expected);
+        }
+
+        @Test
+        void handlesMissingLength() {
+            assertThat(HttpCacheEngine.parseContentLength(null)).isEqualTo(-1);
         }
     }
 

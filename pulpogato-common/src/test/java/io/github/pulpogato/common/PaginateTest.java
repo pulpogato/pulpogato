@@ -31,6 +31,48 @@ class PaginateTest {
 
     record Response(List<String> items, int totalPages) {}
 
+    @Test
+    void blockingPageNumberDoesNotOverflowAtLongMaxValue() {
+        assertThat(Paginate.nextPageNumber(Long.MAX_VALUE, Long.MAX_VALUE)).isEmpty();
+        assertThat(Paginate.nextPageNumber(Long.MAX_VALUE - 1, Long.MAX_VALUE).getAsLong())
+                .isEqualTo(Long.MAX_VALUE);
+    }
+
+    @Test
+    void blockingTraversalDoesNotFetchAnotherPageAfterConsumerStops() {
+        var fetched = new java.util.ArrayList<Long>();
+        var result = new Paginate()
+                .from(
+                        3,
+                        page -> {
+                            fetched.add(page);
+                            return List.of("page-" + page);
+                        },
+                        (page, items) -> true);
+
+        assertThat(result.limit(1)).containsExactly("page-1");
+        assertThat(fetched).containsExactly(1L);
+    }
+
+    @Test
+    void reactiveCancellationKeepsPrefetchedPagesWithinBudgetAndInOrder() {
+        var fetched = new java.util.ArrayList<Long>();
+        var result = new Paginate()
+                .fromReactive(
+                        3,
+                        page -> {
+                            fetched.add(page);
+                            return Mono.just(List.of("page-" + page));
+                        },
+                        (page, items) -> true);
+
+        StepVerifier.create(result, 1).expectNext("page-1").thenCancel().verify();
+
+        assertThat(fetched).isNotEmpty().doesNotHaveDuplicates().isSorted();
+        assertThat(fetched).hasSizeLessThanOrEqualTo(2);
+        assertThat(fetched).allSatisfy(page -> assertThat(page).isBetween(1L, 3L));
+    }
+
     private static Stream<String> getStream(Response response) {
         return response.items().stream();
     }

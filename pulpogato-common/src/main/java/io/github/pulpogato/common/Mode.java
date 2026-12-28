@@ -13,7 +13,7 @@ public enum Mode {
      */
     ALL_OF,
     /**
-     * One of
+     * One of; the first successfully parsed declared branch wins if candidates overlap.
      */
     ONE_OF
 }
